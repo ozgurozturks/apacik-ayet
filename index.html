@@ -307,6 +307,43 @@
                 </div>
             </main>
 
+            <main v-if="currentPage === 'mealler'" class="container-custom py-10 max-w-3xl mx-auto">
+                <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">← Ana sayfa</button>
+                <h1 class="text-4xl font-extrabold mb-6">Mealler</h1>
+                <p v-if="mealHata" class="text-sm text-stone-500 mb-4">{{ mealHata }}</p>
+                <div v-if="mealSureler.length" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+                    <select class="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-sm" v-model.number="mealSure" @change="mealYukle" aria-label="Sure seç">
+                        <option v-for="s in mealSureler" :key="s.id" :value="s.id">{{ s.id }}. {{ s.ad }}</option>
+                    </select>
+                    <select class="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-sm" v-model="mealYazar" aria-label="Meal seç">
+                        <option value="">Tüm mealler</option>
+                        <option v-for="y in mealYazarlar" :key="y" :value="y">{{ y }}</option>
+                    </select>
+                </div>
+                <p v-if="mealYukleniyor" class="text-sm text-stone-500">Yükleniyor…</p>
+                <article v-for="a in mealAyetler.slice(0, mealSinir)" :key="mealSure + ':' + a.n" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-5 mb-4">
+                    <p class="text-xs text-[var(--accent-gold)] font-bold mb-3">{{ a.n }}. ayet</p>
+                    <p dir="rtl" lang="ar" class="text-2xl leading-loose mb-3" style="font-family: 'Amiri', serif">{{ a.ar }}</p>
+                    <p class="text-sm italic text-stone-500 mb-4">{{ a.ok }}</p>
+                    <details :open="!!mealYazar">
+                        <summary class="cursor-pointer text-sm font-bold">Mealler ({{ mealCeviriler(a).length }})</summary>
+                        <div v-for="c in mealCeviriler(a)" :key="c.y + c.e" class="border-t border-[var(--border-color)] mt-3 pt-3">
+                            <p class="text-xs font-bold text-[var(--accent-gold)] mb-1">{{ c.y }} <span class="font-normal text-stone-500">· {{ c.e }}</span></p>
+                            <p class="text-sm leading-relaxed">{{ c.m }}</p>
+                            <p v-for="d in c.d" :key="d" class="text-xs text-stone-500 mt-1">{{ d }}</p>
+                        </div>
+                    </details>
+                    <details v-if="a.k.length" class="mt-3">
+                        <summary class="cursor-pointer text-sm font-bold">Kelimeler ({{ a.k.length }})</summary>
+                        <div v-for="(k, i) in a.k" :key="i" class="flex flex-wrap justify-between gap-2 border-t border-[var(--border-color)] mt-2 pt-2 text-sm">
+                            <b>{{ k[0] }}</b><span>{{ k[1] }}</span><span class="text-stone-500">{{ k[2] }}</span>
+                        </div>
+                    </details>
+                </article>
+                <button v-if="mealSinir < mealAyetler.length" class="chip on" @click="mealSinir += 20">Daha fazla ayet göster</button>
+                <p class="text-xs text-stone-500 mt-8">Kaynak: <a class="underline" href="https://acikkuran.com" target="_blank" rel="noopener">Açık Kuran</a> · <a class="underline" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Meallerin her biri adı yazan çevirmene aittir.</p>
+            </main>
+
             <main v-if="currentPage === 'about'" class="container-custom py-16 max-w-4xl mx-auto">
     <button @click="goHome" class="mb-12 flex items-center gap-2 text-stone-500 hover:text-[var(--accent-gold)] transition text-xs font-bold uppercase tracking-widest">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -602,6 +639,7 @@
 
         const MENU = [
             { id: 'home', ad: 'Ana Sayfa' },
+            { id: 'mealler', ad: 'Mealler' },
             { id: 'instagram', ad: 'İçerikler' },
             { id: 'ortaklar', ad: 'Ortaklar' },
             { id: 'about', ad: 'Hakkında' }
@@ -672,6 +710,29 @@
             setup() {
                 const currentPage = ref(MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : 'home');
                 const menuOpen = ref(false);
+                const mealSureler = ref([]), mealAyetler = ref([]), mealSure = ref(1), mealYazar = ref(''), mealSinir = ref(20);
+                const mealHata = ref(''), mealYukleniyor = ref(false);
+                const mealYazarlar = computed(() => [...new Set(mealAyetler.value.flatMap(a => a.c.map(c => c.y)))]);
+                const mealCeviriler = (a) => a.c.filter(c => c.m && (!mealYazar.value || c.y === mealYazar.value));
+                // Dosyalar yer kazanmak için gzip'li tutuluyor
+                const mealJson = async (ad) => {
+                    const r = await fetch('data/meal/' + ad + '.json.gz');
+                    if (!r.ok) throw new Error(r.status);
+                    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+                };
+                const mealYukle = async () => {
+                    const no = mealSure.value;
+                    mealHata.value = ''; mealAyetler.value = []; mealSinir.value = 20; mealYukleniyor.value = true;
+                    try {
+                        if (!mealSureler.value.length) mealSureler.value = await mealJson('surahs');
+                        const veri = await mealJson(no);
+                        if (no === mealSure.value) mealAyetler.value = veri;
+                    } catch {
+                        mealHata.value = 'Mealler şu an yüklenemedi. Lütfen daha sonra tekrar deneyin.';
+                    }
+                    mealYukleniyor.value = false;
+                };
+                watch(currentPage, (s) => { if (s === 'mealler' && !mealAyetler.value.length) mealYukle(); }, { immediate: true });
                 const goPage = (id) => {
                     goHome();
                     if (id === 'home') return;
@@ -947,7 +1008,7 @@
                 });
 
                 return { 
-                    temiz, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
+                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
