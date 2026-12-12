@@ -28,7 +28,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         .sosyal { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--border-color); font-size: 18px; color: var(--text-muted); opacity: .35; }
-        .sosyal.aktif { opacity: 1; color: var(--accent-gold); border-color: var(--accent-gold); }
+        a.sosyal { transition: opacity .2s, color .2s, border-color .2s; }
+        a.sosyal:hover, a.sosyal:focus-visible, a.sosyal:active { opacity: 1; color: var(--accent-gold); border-color: var(--accent-gold); }
+        .kelime { cursor: pointer; border-radius: 6px; outline: none; -webkit-tap-highlight-color: transparent; }
+        .kelime:hover, .kelime:focus { color: var(--accent-gold); }
+        .kelime-balon { position: fixed; z-index: 100; transform: translate(-50%, -100%); width: max-content; max-width: 220px; padding: 6px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--accent-gold); box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; pointer-events: none; }
     :root {
         --bg-main: #181410; --card-bg: #221d17; --header-bg: #181410;
         --accent-gold: #d9b877; --text-main: #f3ecdd; --text-muted: #b3a893;
@@ -316,23 +320,23 @@
                         <option v-for="s in mealSureler" :key="s.id" :value="s.id">{{ s.id }}. {{ s.ad }}</option>
                     </select>
                     <select class="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-sm" v-model="mealYazar" aria-label="Meal seç">
-                        <option value="">Tüm mealler</option>
+                        <option value="">Meal seçin</option>
                         <option v-for="y in mealYazarlar" :key="y" :value="y">{{ y }}</option>
                     </select>
                 </div>
                 <p v-if="mealYukleniyor" class="text-sm text-stone-500">Yükleniyor…</p>
                 <article v-for="a in mealAyetler.slice(0, mealSinir)" :key="mealSure + ':' + a.n" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-5 mb-4">
                     <p class="text-xs text-[var(--accent-gold)] font-bold mb-3">{{ a.n }}. ayet</p>
-                    <p dir="rtl" lang="ar" class="text-2xl leading-loose mb-3" style="font-family: 'Amiri', serif">{{ a.ar }}</p>
+                    <p dir="rtl" lang="ar" class="text-2xl leading-loose mb-3" style="font-family: 'Amiri', serif"><template v-for="(w, i) in kelimeler(a)" :key="i"><span class="kelime" tabindex="0" @mouseenter="balonAc($event, w)" @focus="balonAc($event, w)" @click="balonAc($event, w)" @mouseleave="balonKapat" @blur="balonKapat">{{ w.ar }}</span>{{ ' ' }}</template></p>
                     <p class="text-sm italic text-stone-500 mb-4">{{ a.ok }}</p>
-                    <details :open="!!mealYazar">
-                        <summary class="cursor-pointer text-sm font-bold">Mealler ({{ mealCeviriler(a).length }})</summary>
+                    <template v-if="mealYazar">
                         <div v-for="c in mealCeviriler(a)" :key="c.y + c.e" class="border-t border-[var(--border-color)] mt-3 pt-3">
                             <p class="text-xs font-bold text-[var(--accent-gold)] mb-1">{{ c.y }} <span class="font-normal text-stone-500">· {{ c.e }}</span></p>
                             <p class="text-sm leading-relaxed">{{ c.m }}</p>
                             <p v-for="d in c.d" :key="d" class="text-xs text-stone-500 mt-1">{{ d }}</p>
                         </div>
-                    </details>
+                        <p v-if="!mealCeviriler(a).length" class="text-xs text-stone-500">Bu ayette seçilen meal yok.</p>
+                    </template>
                     <details v-if="a.k.length" class="mt-3">
                         <summary class="cursor-pointer text-sm font-bold">Kelimeler ({{ a.k.length }})</summary>
                         <div v-for="(k, i) in a.k" :key="i" class="flex flex-wrap justify-between gap-2 border-t border-[var(--border-color)] mt-2 pt-2 text-sm">
@@ -341,6 +345,10 @@
                     </details>
                 </article>
                 <button v-if="mealSinir < mealAyetler.length" class="chip on" @click="mealSinir += 20">Daha fazla ayet göster</button>
+                <div v-if="balon" class="kelime-balon" :style="{ left: balon.x + 'px', top: balon.y + 'px' }" role="tooltip">
+                    <p class="text-sm font-bold">{{ balon.anlam }}</p>
+                    <p class="text-xs text-stone-500">{{ balon.okunus }}</p>
+                </div>
                 <p class="text-xs text-stone-500 mt-8">Kaynak: <a class="underline" href="https://acikkuran.com" target="_blank" rel="noopener">Açık Kuran</a> · <a class="underline" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Meallerin her biri adı yazan çevirmene aittir.</p>
             </main>
 
@@ -619,7 +627,7 @@
                     <a v-if="EPOSTA" :href="'mailto:' + EPOSTA" class="text-xs hover:text-[var(--accent-gold)] transition">İletişim</a>
                 </div>
                 <div class="flex justify-center gap-4 mb-6">
-                    <a href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" class="sosyal aktif"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" class="sosyal"><i class="fa-brands fa-instagram"></i></a>
                     <span class="sosyal" title="YouTube (yakında)" aria-label="YouTube, yakında"><i class="fa-brands fa-youtube"></i></span>
                     <span class="sosyal" title="TikTok (yakında)" aria-label="TikTok, yakında"><i class="fa-brands fa-tiktok"></i></span>
                     <span class="sosyal" title="X (yakında)" aria-label="X, yakında"><i class="fa-brands fa-x-twitter"></i></span>
@@ -713,7 +721,32 @@
                 const mealSureler = ref([]), mealAyetler = ref([]), mealSure = ref(1), mealYazar = ref(''), mealSinir = ref(20);
                 const mealHata = ref(''), mealYukleniyor = ref(false);
                 const mealYazarlar = computed(() => [...new Set(mealAyetler.value.flatMap(a => a.c.map(c => c.y)))]);
-                const mealCeviriler = (a) => a.c.filter(c => c.m && (!mealYazar.value || c.y === mealYazar.value));
+                const mealCeviriler = (a) => a.c.filter(c => c.m && c.y === mealYazar.value);
+                // Arapça metni kelimelere ayırıp anlamlarıyla eşleştirir; durak işaretleri önceki kelimeye eklenir.
+                // Sayı tutmayan ayetlerde kelime listesindeki yazım kullanılır, böylece anlamlar kaymaz.
+                const kelimeler = (a) => {
+                    const parca = [];
+                    a.ar.split(/\s+/).filter(Boolean).forEach(p => {
+                        if (/\p{Lo}/u.test(p) || !parca.length) parca.push(p); else parca[parca.length - 1] += ' ' + p;
+                    });
+                    const uyuyor = !a.k.length || parca.length === a.k.length;
+                    return (uyuyor ? parca : a.k).map((p, i) => {
+                        const k = a.k[i] || [];
+                        const [arapca, okunus] = (k[0] || '').split(' — ');
+                        return { ar: uyuyor ? p : arapca, anlam: k[1] || '', okunus: okunus || '' };
+                    });
+                };
+                const balon = ref(null);
+                const balonKapat = () => { balon.value = null; };
+                const balonAc = (e, w) => {
+                    if (!w.anlam) return;
+                    const r = e.target.getBoundingClientRect();
+                    const x = Math.min(Math.max(r.left + r.width / 2, 116), document.documentElement.clientWidth - 116);
+                    balon.value = { x, y: r.top - 6, anlam: w.anlam, okunus: w.okunus };
+                };
+                window.addEventListener('scroll', balonKapat, { passive: true });
+                document.addEventListener('click', (e) => { if (!e.target.closest('.kelime')) balonKapat(); });
+                watch(() => [currentPage.value, mealSure.value], balonKapat);
                 // Dosyalar yer kazanmak için gzip'li tutuluyor
                 const mealJson = async (ad) => {
                     const r = await fetch('data/meal/' + ad + '.json.gz');
@@ -1008,7 +1041,7 @@
                 });
 
                 return { 
-                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
+                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
