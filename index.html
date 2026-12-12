@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apaçık Ayet | Kur'an-ı Kerim'i öğrenmenin en sade yolu</title>
+	<meta name="description" content="Kur'an-ı Kerim'i Türkçe meali ve sesli tilavetiyle sade bir şekilde okuyun ve dinleyin.">
+	<link rel="canonical" href="https://apacikayet.com/">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="tr_TR">
+	<meta property="og:site_name" content="Apaçık Ayet">
+	<meta property="og:title" content="Apaçık Ayet">
+	<meta property="og:description" content="Kur'an-ı Kerim'i Türkçe meali ve sesli tilavetiyle sade bir şekilde okuyun ve dinleyin.">
+	<meta property="og:url" content="https://apacikayet.com/">
+	<meta property="og:image" content="https://apacikayet.com/paylasim.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="manifest" href="manifest.json">
+	<link rel="icon" href="icon.png">
+	<link rel="apple-touch-icon" href="icon.png">
+	<meta name="theme-color" content="#f6efe0">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --bg-main: #181410; --card-bg: #221d17; --header-bg: #181410;
+        --accent-gold: #d9b877; --text-main: #f3ecdd; --text-muted: #b3a893;
+        --verse-card-bg: #252019; --border-color: rgba(243, 236, 221, 0.1);
+        --nav-bg: rgba(34, 29, 23, 0.8);
+    }
+
+    [data-theme="light"] {
+        --bg-main: #f6efe0; --card-bg: #fffaf0; --header-bg: #f6efe0;
+        --accent-gold: #8a6230; --text-main: #2b2318; --text-muted: #6f6452;
+        --verse-card-bg: #fffaf0; --border-color: rgba(90, 62, 24, 0.14);
+        --nav-bg: rgba(255, 250, 240, 0.92);
+    }
+
+    .glass-nav { width: 94% !important; max-width: 480px !important; padding: 8px !important; bottom: 16px !important; border-radius: 22px !important; }
+    .glass-nav .audio-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 12px; font-size: 12px; color: var(--accent-gold); border: 1px solid var(--accent-gold) !important; }
+    .glass-nav .audio-btn.on { background: var(--accent-gold) !important; color: var(--bg-main) !important; }
+    .glass-nav .audio-btn:disabled { opacity: .3; }
+    .glass-nav .nav-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 38px; padding: 0; border-radius: 12px; flex-shrink: 0; }
+    .centik { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); width: 68px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 14px 14px 0 0; background: var(--card-bg); color: var(--accent-gold); border: 1px solid var(--border-color); border-bottom: 0; touch-action: none; }
+    .centik::after { content: ''; position: absolute; inset: -12px -10px 0; }  /* parmak için geniş dokunma alanı */
+    .centik svg { transition: transform .25s; }
+    .centik.acik svg { transform: rotate(180deg); }
+    .centik.caliyor { background: var(--accent-gold); color: var(--bg-main); }
+    .ses-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; }
+    .ses-panel > div { overflow: hidden; min-height: 0; }
+    .ses-panel.acik { grid-template-rows: 1fr; visibility: visible; }
+
+    .ayet-sec { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); text-align-last: center; }
+
+    .brand { font-family: 'Caveat', cursive; color: var(--accent-gold); font-weight: 700; line-height: 1; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 420px; max-height: 94vh; overflow: auto; }
+    .modal-box img { display: block; margin: 0 auto; max-width: 100%; max-height: 62vh; border-radius: 10px; }
+    .chip { padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--border-color); }
+    .chip.on { background: var(--accent-gold); color: var(--bg-main); }
+
+    body { 
+        font-family: 'Inter', sans-serif; 
+        background-color: var(--bg-main); 
+        color: var(--text-main); 
+        margin: 0; 
+        min-height: 100vh; 
+        display: flex; 
+        flex-direction: column; 
+        transition: background-color 0.3s ease;
+    }
+    
+    header { transition: transform 0.3s ease-in-out; background-color: var(--header-bg); }
+    .header-hidden { transform: translateY(-100%); }
+
+    .container-custom { max-width: 1240px; margin: 0 auto; padding: 0 24px; width: 100%; }
+    
+    .verse-card {
+        background-color: var(--verse-card-bg);
+        border-radius: 12px;
+        padding: 24px 30px;
+        margin-bottom: 24px;
+        border: 1px solid var(--border-color);
+        transition: all 0.4s ease;
+    }
+
+    .verse-card.active-verse {
+        border-color: var(--accent-gold) !important;
+        box-shadow: 0 0 30px rgba(139, 94, 60, 0.1);
+        opacity: 1 !important;
+    }
+    
+    /* Yeni Ses Durumu Stilleri */
+    .verse-card.is-playing { border-color: #10b981 !important; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+    .play-trigger { color: var(--accent-gold); opacity: 0.6; transition: 0.3s; cursor: pointer; }
+    .play-trigger:hover { opacity: 1; transform: scale(1.1); }
+    .is-playing-meal { color: #10b981 !important; }
+
+    .verse-card:not(.active-verse) { opacity: 0.5; }
+
+    .sure-card {
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        cursor: pointer;
+        transition: 0.3s;
+        border: 1px solid var(--border-color);
+    }
+    .sure-card:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    .glass-nav {
+    position: fixed;
+    bottom: 30px; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%; 
+    max-width: 650px; 
+    background: rgba(255, 255, 255, 0.65); 
+    backdrop-filter: blur(20px) saturate(160%) contrast(100%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%) contrast(100%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 28px; 
+    padding: 10px;
+    z-index: 100;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .glass-nav {
+    background: rgba(28, 24, 21, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.glass-nav .btn-nav {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+}
+
+[data-theme="dark"] .glass-nav .btn-nav {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+    .btn-nav {
+        background: var(--card-bg);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+    }
+
+    .arabic-text { 
+        font-family: 'Amiri', serif; 
+        font-size: 1.8rem; 
+        text-align: right; 
+        line-height: 2.2; 
+    }
+
+    .action-icon-btn { color: var(--accent-gold); opacity: 0.6; transition: 0.3s; }
+    .action-icon-btn:hover { opacity: 1; }
+    .action-text-btn { color: var(--accent-gold); opacity: 0.7; transition: 0.3s; }
+    .action-text-btn:hover { opacity: 1; }
+
+    .toast {
+        position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
+        background: var(--accent-gold); color: var(--bg-main);
+        padding: 8px 24px; border-radius: 50px; font-size: 11px; font-weight: 800; z-index: 1000;
+    }
+
+    .skeleton { animation: pulse 1.5s infinite; background: var(--card-bg); }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.2; } }
+
+    footer { background: var(--card-bg); border-top: 1px solid var(--border-color); padding: 40px 0; width: 100%; }
+
+    @media (max-width: 768px) {
+        .verse-card { padding: 20px; }
+        .arabic-text { font-size: 1.5rem; }
+    }
+</style>
+</head>
+<body>
+    <div id="app" class="flex flex-col min-h-screen">
+        <transition name="fade">
+            <div v-if="showToast" class="toast">{{ toastMessage }}</div>
+        </transition>
+
+        <header :class="['py-4 border-b border-black/5 sticky top-0 z-50', { 'header-hidden': isHeaderHidden }]">
+            <div class="container-custom flex justify-between items-center">
+                <div @click="goHome" class="flex items-center gap-2 cursor-pointer"><img src="logo.png" alt="" class="w-11 h-11"><span class="brand text-3xl">Apaçık Ayet</span></div>
+                <div class="flex items-center gap-4">
+                    <nav class="flex gap-4 md:gap-6 text-[10px] md:text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                        <a href="#" @click.prevent="currentPage = 'about'" class="hover:text-[var(--accent-gold)] transition">Hakkında</a>
+                    </nav>
+                    <button @click="toggleTheme" class="p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]">
+                        <svg v-if="isDark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l.707.707M6.343 6.343l.707-.707"></path></svg>
+                        <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-grow">
+            <main v-if="currentPage === 'home'" class="container-custom pb-20">
+                <div v-if="gununAyeti" class="bg-[var(--card-bg)] p-8 rounded-3xl text-center mt-10 max-w-2xl mx-auto border border-[var(--border-color)]">
+                    <div class="text-[10px] text-stone-500 font-bold uppercase mb-3 tracking-widest">Günün Ayeti</div>
+                    <p class="text-lg italic mb-3">"{{ gununAyeti.text_turkish }}"</p>
+                    <div class="text-stone-500 text-xs">{{ gununAyeti.surah_name }}, {{ gununAyeti.verse_number }}. Ayet</div>
+                </div>
+
+                <div v-if="sonOkunan" class="max-w-2xl mx-auto mt-4">
+                    <button @click="openAt(sonOkunan)" class="w-full flex justify-between items-center bg-[var(--card-bg)] px-6 py-4 rounded-2xl border border-[var(--accent-gold)] text-left">
+                        <span><span class="block text-[10px] text-stone-500 font-bold uppercase tracking-widest">Kaldığın yerden devam et</span>
+                        <span class="font-bold text-sm">{{ sonOkunan.name }} Suresi, {{ sonOkunan.verse }}. Ayet</span></span>
+                        <span class="text-[var(--accent-gold)]">›</span>
+                    </button>
+                </div>
+
+                <div v-if="kayitlar.length" class="mt-12">
+                    <h2 class="text-xl font-bold mb-4">Kaydedilen Ayetler</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div v-for="k in kayitlar" :key="k.id + ':' + k.verse" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl p-4 flex gap-3">
+                            <button @click="openAt(k)" class="flex-1 text-left">
+                                <span class="block text-xs font-bold text-[var(--accent-gold)] mb-1">{{ k.name }} {{ k.id }}:{{ k.verse }}</span>
+                                <span class="block text-sm italic">{{ k.text }}</span>
+                            </button>
+                            <button @click="removeSaved(k)" class="action-icon-btn self-start" aria-label="Kaydı sil">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <div class="flex flex-col md:flex-row justify-between gap-6 mb-8">
+                        <h2 class="text-xl font-bold">Tüm Sureler</h2>
+                        <div class="flex items-center gap-3">
+                            <div class="flex bg-[var(--card-bg)] p-1 rounded-xl border border-[var(--border-color)]">
+                                <button @click="setSort('revelation')" :class="['px-3 py-2 rounded-lg text-[10px] font-bold transition', sortMode === 'revelation' ? 'bg-[var(--accent-gold)] text-[var(--bg-main)]' : 'text-stone-500']">Nuzul</button>
+                                <button @click="setSort('general')" :class="['px-3 py-2 rounded-lg text-[10px] font-bold transition', sortMode === 'general' ? 'bg-[var(--accent-gold)] text-[var(--bg-main)]' : 'text-stone-500']">Genel</button>
+                            </div>
+                            <input v-model="searchQuery" type="text" placeholder="Sure ara..." class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-sm outline-none w-56 focus:border-[var(--accent-gold)]">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <div v-for="sure in filteredSureler" :key="sure.id" @click="goToSurah(sure)" class="sure-card">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-black/10 flex items-center justify-center rounded-lg text-xs font-bold mr-4 text-stone-500 border border-[var(--border-color)]">{{ sure.id }}</div>
+                                <span class="font-bold text-sm">{{ sure.name }}</span>
+                            </div>
+                            <span class="opacity-30">›</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <main v-if="currentPage === 'about'" class="container-custom py-16 max-w-4xl mx-auto">
+    <button @click="goHome" class="mb-12 flex items-center gap-2 text-stone-500 hover:text-[var(--accent-gold)] transition text-xs font-bold uppercase tracking-widest">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Ana Sayfaya Dön
+    </button>
+
+    <div class="text-center mb-16">
+        <h1 class="text-5xl font-extrabold mb-6 bg-gradient-to-r from-[var(--text-main)] to-[var(--accent-gold)] bg-clip-text text-transparent">Hakkında</h1>
+        <p class="text-[var(--text-muted)] text-lg max-w-2xl mx-auto leading-relaxed">
+            "Sizin en hayırlınız, Kur'an'ı öğrenen ve öğreteninizdir." <br>
+            <span class="text-xs opacity-50 block mt-2">— Hz. Muhammed (s.a.v)</span>
+        </p>
+    </div>
+
+    <!-- Üst 2 kart: değişmedi -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+        <div class="p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+            <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="1.5"/></svg>
+            </div>
+            <h3 class="text-xl font-bold mb-4 text-[var(--text-main)]">Dijital Bir Mushaf</h3>
+            <p class="text-[var(--text-muted)] leading-relaxed">
+                Apaçık Ayet, modern tasarım ilkeleriyle inşa edilmiş, dikkati dağıtacak her türlü görsel kalabalıktan arındırılmış bir okuma platformudur. Amacımız, teknoloji ile hikmeti en saf haliyle buluşturmaktır.
+            </p>
+        </div>
+
+        <div class="p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+            <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" stroke-width="1.5"/></svg>
+            </div>
+            <h3 class="text-xl font-bold mb-4 text-[var(--text-main)]">Sadece Rıza İçin</h3>
+            <p class="text-[var(--text-muted)] leading-relaxed">
+                Bu proje, hiçbir ticari amaç veya kar beklentisi gütmeksizin hazırlanmıştır. Tek gayemiz; insanların Allah'ın kelamına daha kolay erişmesine vesile olmak ve bir hayır duası alabilmektir.
+            </p>
+        </div>
+    </div>
+
+    <!-- YENİ: Meal ve Sesli Dinleme kartları -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+        <div class="p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+            <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="text-xl font-bold mb-4 text-[var(--text-main)]">Türkçe Meal</h3>
+            <p class="text-[var(--text-muted)] leading-relaxed">
+                Her ayetin başlık bölümünde sade ve anlaşılır Türkçe meali yer almaktadır. Arapça metni okurken anlamını kaybetmeden takip edebilir, Kur'an'ı hem lafzıyla hem manasıyla bir arada deneyimleyebilirsiniz.
+            </p>
+        </div>
+
+        <div class="p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+            <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="text-xl font-bold mb-4 text-[var(--text-main)]">Sesli Dinleme</h3>
+            <p class="text-[var(--text-muted)] leading-relaxed">
+                Kur'an tilavetiyle her ayeti ayrı ayrı takip edebilecek şekilde sesli olarak dinleyebilirsiniz. Okurken dinlemek, hem tecvidi öğrenmeye hem de kalbe dokunmaya vesile olur.
+            </p>
+        </div>
+    </div>
+
+    <div class="space-y-12 text-[var(--text-muted)] leading-relaxed bg-[var(--card-bg)] p-10 rounded-3xl border border-[var(--border-color)]">
+        <section>
+            <h2 class="text-2xl font-bold mb-6 text-[var(--text-main)] flex items-center gap-3">
+                <span class="w-2 h-8 bg-[var(--accent-gold)] rounded-full"></span>
+                Neden Apaçık Ayet?
+            </h2>
+            <p class="mb-4">
+                Günümüz dünyasında dijital gürültü her yanımızı sarmış durumda. Apaçık Ayet projesi, bu gürültüden uzaklaşıp sadece Ayet-i Kerimeler'in derinliğine odaklanabilmeniz için tasarlandı. Sadelik, bizim için sadece bir tasarım tercihi değil, aynı zamanda maneviyata açılan bir kapıdır.
+            </p>
+            <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                <li class="flex items-center gap-3 text-sm">
+                    <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    Reklamsız ve Ücretsiz Kullanım
+                </li>
+                <li class="flex items-center gap-3 text-sm">
+                    <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    Kullanıcı Dostu Arayüz
+                </li>
+                <li class="flex items-center gap-3 text-sm">
+                    <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    Gece ve Gündüz Okuma Modları
+                </li>
+                <li class="flex items-center gap-3 text-sm">
+                    <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    Hızlı ve Akıllı Arama Sistemi
+                </li>
+                <li class="flex items-center gap-3 text-sm">
+                    <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    Türkçe Meal ile Birlikte Okuma
+                </li>
+                <li class="flex items-center gap-3 text-sm">
+                    <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    Ayet ve Sure Bazlı Sesli Dinleme
+                </li>
+            </ul>
+        </section>
+
+        <section class="pt-8 border-t border-white/5">
+    <h2 class="text-xl font-bold mb-4 text-[var(--text-main)] flex items-center gap-3">
+        <span class="w-2 h-8 bg-[var(--accent-gold)] rounded-full"></span>
+        Teşekkür & Kaynaklar
+    </h2>
+    <p class="text-sm mb-6">
+        Bu platform, aşağıdaki değerli kaynak ve projelerin sunduğu açık veriler sayesinde hayata geçirilmiştir. Emeklerinden dolayı kendilerine teşekkürlerimizi sunarız.
+    </p>
+    <div class="flex flex-col gap-3">
+        <a href="https://acikkuran.com" rel="noopener" target="_blank" class="flex items-center gap-4 px-5 py-3 rounded-2xl backdrop-blur-sm bg-white/[0.03] border border-white/[0.05] hover:border-white/10 transition-all duration-500 group">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-gold)] transition-colors duration-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="1.5"/></svg>
+            </div>
+            <div class="flex items-center gap-2 flex-1">
+                <span class="text-xs font-semibold text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-colors duration-500">Açık Kuran</span>
+                <span class="text-[var(--border-color)] text-xs">—</span>
+                <span class="text-xs text-[var(--text-muted)] opacity-50">Sure, ayet ve Türkçe meal verileri</span>
+            </div>
+            <svg class="w-3 h-3 text-[var(--text-muted)] opacity-20 group-hover:opacity-40 transition-opacity duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <a href="https://islamic.network" rel="noopener" target="_blank" class="flex items-center gap-4 px-5 py-3 rounded-2xl backdrop-blur-sm bg-white/[0.03] border border-white/[0.05] hover:border-white/10 transition-all duration-500 group">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-gold)] transition-colors duration-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="flex items-center gap-2 flex-1">
+                <span class="text-xs font-semibold text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-colors duration-500">Islamic Network</span>
+                <span class="text-[var(--border-color)] text-xs">—</span>
+                <span class="text-xs text-[var(--text-muted)] opacity-50">Alafasy tilavetiyle ayet bazlı ses dosyaları</span>
+            </div>
+            <svg class="w-3 h-3 text-[var(--text-muted)] opacity-20 group-hover:opacity-40 transition-opacity duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <a href="https://acikkuran.com" rel="noopener" target="_blank" class="flex items-center gap-4 px-5 py-3 rounded-2xl backdrop-blur-sm bg-white/[0.03] border border-white/[0.05] hover:border-white/10 transition-all duration-500 group">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-gold)] transition-colors duration-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-width="1.5"/></svg>
+            </div>
+            <div class="flex items-center gap-2 flex-1">
+                <span class="text-xs font-semibold text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-colors duration-500">Açık Kuran (Ses)</span>
+                <span class="text-[var(--border-color)] text-xs">—</span>
+                <span class="text-xs text-[var(--text-muted)] opacity-50">Sure bütünü Türkçe meal seslendirmeleri</span>
+            </div>
+            <svg class="w-3 h-3 text-[var(--text-muted)] opacity-20 group-hover:opacity-40 transition-opacity duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+    </div>
+</section>
+    </div>
+
+    <div class="mt-16 text-center opacity-40">
+        <p class="text-xs italic">"Bize sadece dualarınızda yer ayırmanız kafidir."</p>
+    </div>
+</main>
+
+            <main v-if="currentPage === 'surah'" class="container-custom py-8 pb-32">
+                <button @click="goHome" class="mb-6 text-stone-500 text-xs font-bold uppercase">← Listeye Dön</button>
+
+                <div v-if="surahInfo" class="bg-[var(--card-bg)] rounded-3xl p-8 flex flex-col md:flex-row justify-between items-center mb-10 gap-6 border border-[var(--border-color)]">
+                    <div class="text-center md:text-left">
+                        <div class="flex items-center gap-3 justify-center md:justify-start">
+                            <h1 class="text-3xl font-bold">{{ surahInfo.name }} Suresi</h1>
+                        </div>
+                        <span class="text-stone-500 text-xs uppercase tracking-widest">{{ surahInfo.name_translated }}</span>
+                    </div>
+                    <div class="flex gap-10 text-center">
+                        <div><p class="text-[9px] text-stone-500 uppercase mb-1">Arapça</p><p class="font-['Amiri'] text-xl">{{ surahInfo.name_arabic }}</p></div>
+                        <div><p class="text-[9px] text-stone-500 uppercase mb-1">İniş</p><p class="text-sm font-bold">{{ surahInfo.revelation_place }}</p></div>
+                        <div><p class="text-[9px] text-stone-500 uppercase mb-1">Ayet</p><p class="text-sm font-bold">{{ surahInfo.verse_count }}</p></div>
+                    </div>
+                </div>
+
+                <div v-if="isLoading" class="space-y-6">
+                    <div v-for="i in 3" :key="i" class="skeleton h-48 w-full rounded-xl"></div>
+                </div>
+
+                <div v-else v-for="(ayet, index) in ayetler" :key="index" :id="'v-' + ayet.verse_number" 
+                     class="verse-card" :class="{'active-verse': selectedVerseIndex == ayet.verse_number, 'is-playing': playingVerseId === ayet.id}">
+                    
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="opacity-90 font-bold text-xs">{{ activeSurah.id }}:{{ ayet.verse_number }}</div>
+                        <button @click="toggleVerseAudio(ayet)" class="play-trigger">
+                            <svg v-if="playingVerseId === ayet.id" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347c-.75.412-1.667-.13-1.667-.986V5.653Z" /></svg>
+                        </button>
+                    </div>
+
+                    <div class="arabic-text mb-6">{{ ayet.text_arabic }}</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal text-right italic">{{ ayet.text_latin }}</div>
+                    <div class="text-sm font-normal leading-normal text-left italic">{{ ayet.text_turkish }}</div>
+                    
+                    <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-6">
+                            <button v-if="ayet.footnote" @click="toggleFootnote(index)" class="action-text-btn flex items-center gap-2 text-sm">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                                <span>Dipnot</span>
+                                <svg class="w-3 h-3 transition-transform" :class="{'rotate-180': activeFootnotes.includes(index)}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <button @click="toggleSaved(ayet)" class="action-icon-btn" :aria-label="isSaved(ayet) ? 'Kaydı kaldır' : 'Ayeti kaydet'"><svg class="w-5 h-5" :fill="isSaved(ayet) ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M6 3.75h12v16.5l-6-4.5-6 4.5z" stroke-linejoin="round"/></svg></button>
+                            <button @click="openImage(ayet)" class="action-icon-btn" aria-label="Instagram görseli oluştur"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="currentColor"/></svg></button>
+                            <button @click="shareVerse(ayet)" class="action-icon-btn"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" /></svg></button>
+                            <button @click="copyVerse(ayet)" class="action-icon-btn"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg></button>
+                        </div>
+                        <button v-if="EPOSTA" @click="openSuggestion(ayet)" class="action-text-btn flex items-center gap-2 text-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+                            <span>Öneri</span>
+                        </button>
+                    </div>
+
+                    <transition name="fade">
+                        <div v-if="activeFootnotes.includes(index)" class="mt-4 p-4 bg-black/5 rounded-lg text-sm text-stone-500 border-l-2 border-stone-400 italic">
+                            {{ ayet.footnote }}
+                        </div>
+                    </transition>
+                </div>
+
+                <div class="glass-nav">
+    <button class="centik" :class="{acik: audioOpen, caliyor: continuous || playingSurahId}" @click="audioOpen = !audioOpen"
+            @touchstart.passive="dokunY = $event.touches[0].clientY" @touchend="kaydir"
+            :aria-expanded="audioOpen" :aria-label="audioOpen ? 'Ses düğmelerini kapat' : 'Ses düğmelerini aç'">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="ses-panel" :class="{acik: audioOpen}"><div>
+    <div class="grid grid-cols-2 gap-2 pb-2">
+        <button @click="toggleContinuous" :disabled="isLoading || !ayetler.length" :class="['btn-nav audio-btn', { on: continuous }]"
+                :aria-label="continuous ? 'Arapça dinlemeyi durdur' : 'Arapça kesintisiz dinle'">
+            <svg v-if="continuous" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            <svg v-else class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <span>Arapça</span>
+        </button>
+        <button @click="toggleSurahMealAudio" :disabled="isLoading || !ayetler.length" :class="['btn-nav audio-btn', { on: playingSurahId }]"
+                :aria-label="playingSurahId ? 'Meali durdur' : 'Sure mealini dinle'">
+            <svg v-if="playingSurahId" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            <svg v-else class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <span>Meal</span>
+        </button>
+    </div>
+    </div></div>
+    <div class="flex items-center justify-between gap-2">
+        <button @click="jumpSurah(-1)" :disabled="!activeSurah || activeSurah.id <= 1" aria-label="Önceki sure" class="btn-nav nav-btn disabled:opacity-20 active:scale-90 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 19l-7-7 7-7m8 14l-7-7 7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button @click="scrollVerse('prev')" :disabled="selectedVerseIndex <= 1" aria-label="Önceki ayet" class="btn-nav nav-btn disabled:opacity-20 active:scale-90 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <select v-model="selectedVerseIndex" @change="scrollToSelected" aria-label="Ayet seç"
+                class="ayet-sec flex-1 min-w-0 rounded-xl py-2 text-xs font-bold outline-none appearance-none text-center">
+            <option v-for="ayet in ayetler" :value="ayet.verse_number">{{ ayet.verse_number }}. Ayet</option>
+        </select>
+        <button @click="scrollVerse('next')" :disabled="selectedVerseIndex >= ayetler.length" aria-label="Sonraki ayet" class="btn-nav nav-btn disabled:opacity-20 active:scale-90 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button @click="jumpSurah(1)" :disabled="!activeSurah || activeSurah.id >= 114" aria-label="Sonraki sure" class="btn-nav nav-btn disabled:opacity-20 active:scale-90 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M5 5l7 7-7 7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+    </div>
+</div>
+            </main>
+        </div>
+
+        <div v-if="imageAyet" class="modal-bg" @click.self="closeImage">
+            <div class="modal-box">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="flex gap-2">
+                        <button class="chip" :class="{on: imageFormat === 'post'}" @click="setImage('post', imageArabic)">Gönderi</button>
+                        <button class="chip" :class="{on: imageFormat === 'story'}" @click="setImage('story', imageArabic)">Hikâye</button>
+                    </div>
+                    <button class="chip" @click="closeImage">✕</button>
+                </div>
+                <img v-if="imageUrl" :src="imageUrl" alt="Ayet görseli">
+                <p v-else class="text-sm text-center py-10">{{ imageError || 'Hazırlanıyor…' }}</p>
+                <label class="flex items-center gap-2 text-sm my-3"><input type="checkbox" :checked="imageArabic" @change="setImage(imageFormat, $event.target.checked)"> Arapça metni ekle</label>
+                <div v-if="imageUrl" class="flex gap-2">
+                    <button class="chip on flex-1" @click="downloadImage">İndir</button>
+                    <button class="chip flex-1" @click="shareImage">Paylaş</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container-custom text-center">
+                <div @click="goHome" class="flex flex-col items-center gap-2 cursor-pointer mb-4"><img src="logo.png" alt="" class="w-20 h-20"><span class="brand text-3xl">Apaçık Ayet</span></div>
+                <p class="text-stone-500 text-[10px] uppercase tracking-[0.2em] mb-6">İlim ve Hikmet Yolunda Bir Rehber</p>
+                <div class="flex justify-center gap-6 mb-6 opacity-50">
+                    <a href="#" @click.prevent="currentPage = 'about'" class="text-xs hover:text-[var(--accent-gold)] transition">Hakkında</a>
+                    <a v-if="EPOSTA" :href="'mailto:' + EPOSTA" class="text-xs hover:text-[var(--accent-gold)] transition">İletişim</a>
+                </div>
+                <p class="text-stone-500 text-[9px]">© 2026 Apaçık Ayet. Tüm Hakları Saklıdır.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
+
+        // İletişim e-postası. Boşken "İletişim" ve "Öneri" düğmeleri gizlenir.
+        const EPOSTA = '';
+
+        const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+        const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+        // Instagram görseli. Ayet metni asla kırpılmaz: sığmazsa null döner.
+        async function drawVerse({ arabic, meal, ref: label, format }) {
+            const W = 1080, H = format === 'story' ? 1920 : 1350;
+            await Promise.all([
+                document.fonts.load('60px Amiri', arabic || 'ا'),
+                document.fonts.load('700 60px Caveat', 'Apaçık Ayet ğşİı'),
+                document.fonts.load('400 40px Inter', meal),
+                document.fonts.load('600 40px Inter', label)
+            ]).catch(() => {});
+            const c = document.createElement('canvas'); c.width = W; c.height = H;
+            const x = c.getContext('2d');
+            x.fillStyle = '#f6efe0'; x.fillRect(0, 0, W, H);
+            x.strokeStyle = '#b08d52'; x.lineWidth = 3; x.strokeRect(44, 44, W - 88, H - 88);
+            x.lineWidth = 1; x.strokeRect(58, 58, W - 116, H - 116);
+            x.textAlign = 'center'; x.textBaseline = 'middle';
+
+            const wrap = (text, width) => {
+                const lines = []; let line = '';
+                for (const word of text.trim().split(/\s+/)) {
+                    const next = line ? line + ' ' + word : word;
+                    if (line && x.measureText(next).width > width) { lines.push(line); line = word; }
+                    else line = next;
+                }
+                if (line) lines.push(line);
+                return lines;
+            };
+            // Hikâyede üst ve alt kısım Instagram arayüzünün altında kalır
+            const top = format === 'story' ? 260 : 130, bottom = H - (format === 'story' ? 400 : 240);
+            const width = W - 200;
+            let layout = null;
+            for (let size = 52; size >= 26 && !layout; size -= 2) {
+                const arSize = Math.round(size * 1.25);
+                x.font = `${arSize}px Amiri`; x.direction = 'rtl';
+                const ar = arabic ? wrap(arabic, width) : [];
+                x.font = `400 ${size}px Inter`; x.direction = 'ltr';
+                const tr = wrap(meal, width);
+                const total = ar.length * arSize * 1.9 + (ar.length ? 80 : 0) + tr.length * size * 1.55;
+                if (total <= bottom - top) layout = { size, arSize, ar, tr, total };
+            }
+            if (!layout) return null;
+
+            let y = top + (bottom - top - layout.total) / 2;
+            x.fillStyle = '#2b2318'; x.direction = 'rtl'; x.font = `${layout.arSize}px Amiri`;
+            for (const l of layout.ar) { x.fillText(l, W / 2, y + layout.arSize * 0.95); y += layout.arSize * 1.9; }
+            if (layout.ar.length) {
+                x.strokeStyle = '#b08d52'; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 70, y + 40); x.lineTo(W / 2 + 70, y + 40); x.stroke();
+                y += 80;
+            }
+            x.direction = 'ltr'; x.font = `400 ${layout.size}px Inter`;
+            for (const l of layout.tr) { x.fillText(l, W / 2, y + layout.size * 0.78); y += layout.size * 1.55; }
+            x.fillStyle = '#8a6230'; x.font = '600 34px Inter'; x.fillText(label, W / 2, bottom + 60);
+            x.font = '700 58px Caveat'; x.fillText('@apacikayet', W / 2, bottom + 140);
+            return c;
+        }
+        createApp({
+            setup() {
+                const currentPage = ref('home');
+                const sortMode = ref('revelation');
+                const gununAyeti = ref(null);
+                const sureler = ref([]);
+                const ayetler = ref([]);
+                const surahInfo = ref(null);
+                const activeSurah = ref(null);
+                const searchQuery = ref('');
+                const selectedVerseIndex = ref(1);
+                const activeFootnotes = ref([]);
+                const isLoading = ref(false);
+                const isDark = ref(false);
+                const showToast = ref(false);
+                const toastMessage = ref('Ayet Panoya Kopyalandı');
+                const isHeaderHidden = ref(false);
+                let lastScrollPosition = 0;
+
+                // SES KONTROL DURUMLARI
+                const currentAudio = ref(null);
+                const playingVerseId = ref(null);
+                const playingSurahId = ref(null);
+
+                // -------------------------------------------------------------------
+                // DÜZELTİLEN #1: Ses URL'leri için JSON lookup tablosu
+                // quran_audio.json dosyası ayet_id → url eşlemesini tutar.
+                // Örn: { "1:1": "https://...1.mp3", "1:2": "https://...2.mp3", ... }
+                // -------------------------------------------------------------------
+                const audioIndex = ref({});
+
+                const sonOkunan = ref(load('aa-son', null));
+                const kayitlar = ref(load('aa-kayit', []));
+                const isSaved = (ayet) => kayitlar.value.some(k => k.id === activeSurah.value.id && k.verse == ayet.verse_number);
+                const removeSaved = (item) => {
+                    kayitlar.value = kayitlar.value.filter(k => !(k.id === item.id && k.verse == item.verse));
+                    save('aa-kayit', kayitlar.value);
+                };
+                const toggleSaved = (ayet) => {
+                    const item = { id: activeSurah.value.id, name: surahInfo.value?.name || activeSurah.value.name, verse: ayet.verse_number, text: ayet.text_turkish };
+                    if (isSaved(ayet)) return removeSaved(item);
+                    kayitlar.value = [item, ...kayitlar.value];
+                    save('aa-kayit', kayitlar.value);
+                    showToastMsg("Ayet kaydedildi");
+                };
+                watch([selectedVerseIndex, isLoading, currentPage], () => {
+                    if (currentPage.value !== 'surah' || isLoading.value || !ayetler.value.length) return;
+                    sonOkunan.value = { id: activeSurah.value.id, name: surahInfo.value?.name || activeSurah.value.name, verse: Number(selectedVerseIndex.value) };
+                    save('aa-son', sonOkunan.value);
+                });
+                const scrollToVerse = (n) => document.getElementById('v-' + n)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const openAt = async (item) => {
+                    await goToSurah({ id: item.id, name: item.name }, item.verse);
+                };
+
+                const imageAyet = ref(null), imageUrl = ref(''), imageError = ref('');
+                const imageFormat = ref('post'), imageArabic = ref(true);
+                let imageCanvas = null, imageJob = 0;
+                const setImage = async (format, withArabic) => {
+                    imageFormat.value = format; imageArabic.value = withArabic;
+                    imageUrl.value = ''; imageError.value = '';
+                    const job = ++imageJob, ayet = imageAyet.value;
+                    const canvas = await drawVerse({
+                        arabic: withArabic ? ayet.text_arabic : '', meal: ayet.text_turkish, format,
+                        ref: `${surahInfo.value?.name || activeSurah.value.name} Suresi, ${ayet.verse_number}. Ayet`
+                    });
+                    if (job !== imageJob || !imageAyet.value) return;
+                    imageCanvas = canvas;
+                    if (canvas) imageUrl.value = canvas.toDataURL('image/png');
+                    else imageError.value = withArabic ? 'Bu ayet görsele sığmadı. Arapça metni kaldırıp veya Hikâye boyutuyla deneyin.' : 'Bu ayet tek görsele sığmayacak kadar uzun.';
+                };
+                const openImage = (ayet) => { imageAyet.value = ayet; setImage(imageFormat.value, true); };
+                const closeImage = () => { imageAyet.value = null; imageJob++; };
+                const imageName = () => `apacik-ayet-${activeSurah.value.id}-${imageAyet.value.verse_number}-${imageFormat.value}.png`;
+                const downloadImage = () => {
+                    const a = document.createElement('a'); a.href = imageUrl.value; a.download = imageName(); a.click();
+                };
+                const shareImage = () => {
+                    const name = imageName();
+                    imageCanvas.toBlob(async (blob) => {
+                        const file = new File([blob], name, { type: 'image/png' });
+                        if (!navigator.canShare?.({ files: [file] })) return downloadImage();
+                        try { await navigator.share({ files: [file] }); } catch {}
+                    });
+                };
+
+                const loadAudioIndex = async () => {
+                    try {
+                        const res = await fetch('quran_audio.json');
+                        const data = await res.json();
+                        // Diziyi { "sure:ayet" : url } şeklinde bir nesneye dönüştür
+                        const map = {};
+                        data.forEach(item => { map[item.ayet_id] = item.url; });
+                        audioIndex.value = map;
+                    } catch (e) {
+                        console.error('quran_audio.json yüklenemedi:', e);
+                    }
+                };
+
+                const getVerseAudioUrl = (surahId, verseNumber) => {
+                    const key = `${surahId}:${verseNumber}`;
+                    return audioIndex.value[key] || null;
+                };
+                // -------------------------------------------------------------------
+
+                const toggleTheme = () => {
+                    isDark.value = !isDark.value;
+                    document.documentElement.setAttribute('data-theme', isDark.value ? 'dark' : 'light');
+                    localStorage.setItem('theme', isDark.value ? 'dark' : 'light');
+                };
+
+                const goHome = () => {
+                    stopAudio();
+                    currentPage.value = 'home';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                const fetchSureler = async (mode) => {
+                    try {
+                        const res = await fetch(`https://apacikkuran.com/api/surahs?sort=${mode}`);
+                        if (!res.ok) throw new Error(res.status);
+                        const data = await res.json();
+                        sureler.value = (data.data || data).map(s => ({...s, id: parseInt(s.id)}));
+                    } catch (e) {
+                        console.error('Sure listesi alınamadı:', e);
+                        showToastMsg("Sure listesi yüklenemedi. Bağlantınızı kontrol edin.");
+                    }
+                };
+
+                let surahJob = 0;
+                const goToSurah = async (sure, verse = 1, autoplay = false) => {
+                    const job = ++surahJob;
+                    stopAudio();
+                    isLoading.value = true;
+                    activeSurah.value = sure;
+                    currentPage.value = 'surah';
+                    activeFootnotes.value = [];
+                    surahInfo.value = null;
+                    ayetler.value = [];
+                    try {
+                        const infoRes = await fetch(`https://apacikkuran.com/api/internal/surahs/${sure.id}`);
+                        const info = await infoRes.json();
+                        if (job !== surahJob) return;
+                        surahInfo.value = info;
+                        const res = await fetch(`https://apacikkuran.com/api/internal/surahs/${sure.id}/verses`);
+                        const data = await res.json();
+                        if (job !== surahJob) return;
+                        ayetler.value = Object.values(data).sort((a, b) => parseInt(a.verse_number) - parseInt(b.verse_number));
+                    } catch (e) {
+                        console.error('Sure alınamadı:', e);
+                        showToastMsg("Sure yüklenemedi. Lütfen tekrar deneyin.");
+                    } finally {
+                        if (job === surahJob) {
+                            selectedVerseIndex.value = Number(verse);
+                            isLoading.value = false;
+                            window.scrollTo(0,0);
+                            await nextTick();
+                            if (verse > 1) scrollToVerse(verse);
+                            const first = ayetler.value.find(a => a.verse_number == verse);
+                            if (autoplay && first) { continuous.value = true; playVerse(first); }
+                        }
+                    }
+                };
+
+                // SES OYNATMA FONKSİYONLARI
+                const player = new Audio();
+                const continuous = ref(false);
+                const audioOpen = ref(false);
+                const dokunY = ref(0);
+                // Çentiği yukarı kaydır: aç, aşağı kaydır: kapat (kısa dokunuş tıklama sayılır)
+                const kaydir = (e) => {
+                    const fark = e.changedTouches[0].clientY - dokunY.value;
+                    if (Math.abs(fark) < 20) return;
+                    e.preventDefault();
+                    audioOpen.value = fark < 0;
+                };
+                let playToken = 0;
+                let mealKalan = null;
+
+                const stopAudio = () => {
+                    if (playingSurahId.value) mealKalan = { id: playingSurahId.value, sn: player.currentTime };
+                    playToken++;
+                    player.onended = null;
+                    player.pause();
+                    continuous.value = false;
+                    playingVerseId.value = null;
+                    playingSurahId.value = null;
+                };
+
+                const play = (url, onEnd) => {
+                    const token = ++playToken;
+                    player.src = url;
+                    player.onended = () => { if (token === playToken) onEnd(); };
+                    player.play().catch(() => {
+                        if (token !== playToken) return;
+                        stopAudio();
+                        showToastMsg("Ses dosyası yüklenemedi.");
+                    });
+                };
+
+                const toggleSurahMealAudio = () => {
+                    const id = activeSurah.value.id;
+                    if (playingSurahId.value === id) {
+                        return stopAudio();
+                    }
+                    stopAudio();
+                    playingSurahId.value = id;
+                    const sn = mealKalan?.id === id ? mealKalan.sn : 0;
+                    play(`https://audio.acikkuran.com/tr/${id}.mp3`, () => { playingSurahId.value = null; mealKalan = null; stopAudio(); });
+                    if (sn) player.addEventListener('loadedmetadata', () => { if (playingSurahId.value === id) player.currentTime = sn; }, { once: true });
+                };
+
+                const playVerse = (ayet) => {
+                    const url = getVerseAudioUrl(activeSurah.value.id, ayet.verse_number);
+                    if (!url) { stopAudio(); return showToastMsg("Ses dosyası bulunamadı."); }
+                    playingSurahId.value = null;
+                    playingVerseId.value = ayet.id;
+                    if (continuous.value) { selectedVerseIndex.value = Number(ayet.verse_number); scrollToVerse(ayet.verse_number); }
+                    play(url, () => {
+                        const next = ayetler.value[ayetler.value.findIndex(a => a.id === ayet.id) + 1];
+                        if (continuous.value && next) playVerse(next); else stopAudio();
+                    });
+                };
+
+                const toggleVerseAudio = (ayet) => {
+                    if (playingVerseId.value === ayet.id) return stopAudio();
+                    const keep = continuous.value;
+                    stopAudio();
+                    continuous.value = keep;
+                    playVerse(ayet);
+                };
+
+                const toggleContinuous = () => {
+                    if (continuous.value) return stopAudio();
+                    stopAudio();
+                    const start = ayetler.value.find(a => a.verse_number == selectedVerseIndex.value) || ayetler.value[0];
+                    continuous.value = true;
+                    playVerse(start);
+                };
+
+                const showToastMsg = (msg) => {
+                    toastMessage.value = msg;
+                    showToast.value = true;
+                    setTimeout(() => showToast.value = false, 2000);
+                };
+
+                const handleScroll = () => {
+                    const currentScroll = window.pageYOffset;
+                    isHeaderHidden.value = currentScroll > lastScrollPosition && currentScroll > 100;
+                    lastScrollPosition = currentScroll;
+                    if (currentPage.value === 'surah' && !isLoading.value) {
+                        document.querySelectorAll('.verse-card').forEach(card => {
+                            const rect = card.getBoundingClientRect();
+                            if (rect.top <= window.innerHeight/2 && rect.bottom >= window.innerHeight/2) {
+                                selectedVerseIndex.value = parseInt(card.id.split('-')[1]);
+                            }
+                        });
+                    }
+                };
+
+                onMounted(() => { 
+                    const theme = localStorage.getItem('theme') || 'light';
+                    isDark.value = theme === 'dark';
+                    document.documentElement.setAttribute('data-theme', theme);
+                    fetch('https://apacikkuran.com/api/verse-of-day').then(r => r.ok ? r.json() : null).then(d => gununAyeti.value = d).catch(() => {});
+                    fetchSureler('revelation');
+                    loadAudioIndex(); // JSON ses tablosunu yükle
+                    window.addEventListener('scroll', handleScroll);
+                });
+
+                return { 
+                    EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, activeFootnotes, showToast, toastMessage,
+                    audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
+                    sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
+                    imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
+                    filteredSureler: computed(() => sureler.value.filter(s => s.name.toLocaleLowerCase('tr').includes(searchQuery.value.toLocaleLowerCase('tr')))), 
+                    setSort: (m) => { sortMode.value = m; fetchSureler(m); }, 
+                    goToSurah: (s) => goToSurah(s), goHome,
+                    toggleFootnote: (idx) => {
+                        const i = activeFootnotes.value.indexOf(idx);
+                        if (i > -1) activeFootnotes.value.splice(i, 1); else activeFootnotes.value.push(idx);
+                    }, 
+                    scrollToSelected: () => {
+                        const el = document.getElementById('v-' + selectedVerseIndex.value);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    },
+                    scrollVerse: (dir) => {
+                        if (dir === 'next' && selectedVerseIndex.value < ayetler.value.length) selectedVerseIndex.value++;
+                        else if (dir === 'prev' && selectedVerseIndex.value > 1) selectedVerseIndex.value--;
+                        const el = document.getElementById('v-' + selectedVerseIndex.value);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    },
+                    // -------------------------------------------------------------------
+                    // DÜZELTİLEN #5: jumpSurah artık sure listesinin sort modundan bağımsız
+                    // olarak mushaf ID'sine (1-114) göre doğrudan bir sonraki/önceki sureye gider.
+                    // -------------------------------------------------------------------
+                    jumpSurah: (dir) => {
+                        const nextId = activeSurah.value.id + dir;
+                        // sureler listesi hangi sort modunda olursa olsun mushaf id'ye göre ara
+                        const nextSurah = sureler.value.find(s => s.id === nextId);
+                        if (nextSurah) {
+                            goToSurah(nextSurah);
+                        } else {
+                            // sureler henüz yüklenmediyse ya da listede yoksa API'den direkt çek
+                            goToSurah({ id: nextId, name: '' });
+                        }
+                    },
+                    // -------------------------------------------------------------------
+                    copyVerse: (ayet) => {
+                        const text = `"${ayet.text_turkish}" (${surahInfo.value.name} ${ayet.verse_number})`;
+                        navigator.clipboard.writeText(text).then(() => {
+                            showToastMsg("Ayet Panoya Kopyalandı");
+                        });
+                    },
+                    shareVerse: (ayet) => {
+                        const text = `"${ayet.text_turkish}" (${surahInfo.value.name} ${ayet.verse_number})`;
+                        if (navigator.share) navigator.share({ text: text });
+                        else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+                    },
+                    openSuggestion: (ayet) => {
+                        window.location.href = `mailto:${EPOSTA}?subject=Öneri: ${surahInfo.value.name} ${ayet.verse_number}`;
+                    }
+                };
+            }
+        }).mount('#app');
+    </script>
+	<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log("PWA Hazır!"))
+      .catch((err) => console.log("Hata:", err));
+  }
+</script>
+</body>
+</html>
