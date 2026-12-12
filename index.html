@@ -24,8 +24,11 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri&family=Caveat:wght@600;700&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri&family=Caveat:wght@600;700&family=MonteCarlo&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
+        .sosyal { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--border-color); font-size: 18px; color: var(--text-muted); opacity: .35; }
+        .sosyal.aktif { opacity: 1; color: var(--accent-gold); border-color: var(--accent-gold); }
     :root {
         --bg-main: #181410; --card-bg: #221d17; --header-bg: #181410;
         --accent-gold: #d9b877; --text-main: #f3ecdd; --text-muted: #b3a893;
@@ -56,9 +59,11 @@
 
     .ayet-sec { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); text-align-last: center; }
 
-    .brand { font-family: 'Cormorant Garamond', Georgia, serif; color: var(--text-main); font-weight: 700; line-height: 1; white-space: nowrap; }
-        .brand b { color: var(--accent-gold); font-weight: 700; }
-        .brand small { display: block; margin-top: 5px; font: 600 8px/1 'Inter', sans-serif; letter-spacing: .34em; color: var(--text-muted); }
+    .brand { font-family: 'MonteCarlo', cursive; color: var(--text-main); font-weight: 400; line-height: .9; white-space: nowrap; }
+        .brand b { color: var(--accent-gold); font-weight: 400; }
+        .brand.text-3xl { font-size: 2.6rem; }
+        @media (max-width: 420px) { header .brand.text-3xl { font-size: 2.1rem; } }
+        @media (max-width: 340px) { header .brand.text-3xl { font-size: 1.7rem; } }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 420px; max-height: 94vh; overflow: auto; }
@@ -200,7 +205,7 @@
 
         <header :class="['py-4 border-b border-black/5 sticky top-0 z-50', { 'header-hidden': isHeaderHidden }]">
             <div class="container-custom flex justify-between items-center">
-                <div @click="goHome" class="flex items-center gap-2 cursor-pointer"><img src="logo.png" alt="" class="w-11 h-11"><span class="brand text-3xl">Apaçık <b>Ayet</b><small>KUR'AN-I KERİM</small></span></div>
+                <div @click="goHome" class="flex items-center gap-2 cursor-pointer"><img src="logo.png" alt="" class="w-11 h-11"><span class="brand text-3xl">Apaçık <b>Ayet</b></span></div>
                 <div class="flex items-center gap-4">
                     <nav class="hidden lg:flex gap-6 text-xs font-semibold text-stone-500 uppercase tracking-wider">
                         <a v-for="m in MENU" :key="m.id" :href="'#' + m.id" @click.prevent="goPage(m.id)" :class="['hover:text-[var(--accent-gold)] transition', { 'text-[var(--accent-gold)]': currentPage === m.id }]">{{ m.ad }}</a>
@@ -273,35 +278,12 @@
 
             <main v-if="currentPage === 'instagram'" class="container-custom py-10 max-w-2xl mx-auto text-center">
                 <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">← Ana sayfa</button>
-                <h1 class="text-4xl font-extrabold mb-3">Instagram</h1>
+                <h1 class="text-4xl font-extrabold mb-3">İçerikler</h1>
                 <p class="text-stone-500 text-sm mb-6">Ayet anlatımlarımız ve videolarımız <b>@apacikayet</b> sayfasında.</p>
                 <a href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener" class="chip on inline-block mb-6">Takip et</a>
                 <iframe src="https://www.instagram.com/apacikayet/embed" title="Apaçık Ayet Instagram gönderileri" loading="lazy"
                         class="w-full rounded-2xl bg-white border border-[var(--border-color)]" style="height: 640px; max-width: 540px; margin: 0 auto; display: block;"></iframe>
                 <p class="text-xs text-stone-500 mt-3">Gönderiler görünmüyorsa <a class="underline" href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener">Instagram'da açın</a>.</p>
-            </main>
-
-            <main v-if="currentPage === 'destek'" class="container-custom py-10 max-w-3xl mx-auto">
-                <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">← Ana sayfa</button>
-                <h1 class="text-4xl font-extrabold mb-4">Destek Ol</h1>
-                <p class="mb-8 leading-relaxed">Apaçık Ayet ücretsizdir. Bir ayetin bir kişiye daha ulaşmasına yardım etmek, bize verebileceğiniz en güzel destek.</p>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6"><h2 class="font-bold mb-2">Paylaşın</h2><p class="text-sm text-stone-500 mb-4">Siteyi ailenize ve arkadaşlarınıza gönderin.</p><button class="chip on" @click="shareSite">Siteyi paylaş</button></div>
-                    <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6"><h2 class="font-bold mb-2">Takip edin</h2><p class="text-sm text-stone-500 mb-4">Gönderileri beğenmek ve kaydetmek daha çok kişiye ulaşmasını sağlar.</p><a class="chip on inline-block" href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener">@apacikayet</a></div>
-                    <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6"><h2 class="font-bold mb-2">Hata bildirin</h2><p class="text-sm text-stone-500 mb-4">Metinde ya da seste bir yanlışlık görürseniz bize yazın.</p><a class="chip on inline-block" href="https://ig.me/m/apacikayet" target="_blank" rel="noopener">Mesaj gönder</a></div>
-                    <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6"><h2 class="font-bold mb-2">Dua edin</h2><p class="text-sm text-stone-500">Emeği geçenleri ve bu çalışmayı dualarınızda anın.</p></div>
-                </div>
-                <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6 mt-8">
-                    <h2 class="text-2xl font-extrabold mb-3">İş birliği yapalım</h2>
-                    <p class="text-sm leading-relaxed mb-4">Bu çalışmaya emeğiyle ya da imkânlarıyla katkı sunmak isteyen kişi ve kurumlarla birlikte yürümek isteriz.</p>
-                    <ul class="text-sm text-stone-500 list-disc pl-5 space-y-2 mb-5">
-                        <li><b>İçerik üreticileri:</b> ortak gönderi, video ve seri çalışmaları</li>
-                        <li><b>Seslendirme ve tasarım:</b> meal okuma, görsel ve video hazırlama</li>
-                        <li><b>Yazılımcılar:</b> siteyi ve uygulamayı geliştirme</li>
-                        <li><b>Dernek, vakıf ve şirketler:</b> projeyi daha çok kişiye ulaştırma</li>
-                    </ul>
-                    <a class="chip on inline-block" href="https://ig.me/m/apacikayet" target="_blank" rel="noopener">Bize yazın</a>
-                </div>
             </main>
 
             <main v-if="currentPage === 'ortaklar'" class="container-custom py-10 max-w-3xl mx-auto">
@@ -311,7 +293,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <a v-for="o in ORTAKLAR" :key="o.ad" :href="o.adres" target="_blank" rel="noopener sponsored" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6 block hover:border-[var(--accent-gold)] transition">
                         <span class="flex items-center justify-center w-16 h-16 mb-4 rounded-2xl overflow-hidden" style="background:#0b0907">
-                            <img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.parentNode.style.display='none'" class="w-full h-full object-contain p-2">
+                            <img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.parentNode.style.display='none'" class="w-full h-full object-contain p-2" :style="o.buyut ? { transform: 'scale(' + o.buyut + ')' } : null">
                         </span>
                         <span class="block text-xl font-extrabold mb-1">{{ o.ad }}</span>
                         <span class="block text-xs text-[var(--accent-gold)] mb-3">{{ o.alan }}</span>
@@ -593,11 +575,17 @@
 
         <footer>
             <div class="container-custom text-center">
-                <div @click="goHome" class="flex flex-col items-center gap-2 cursor-pointer mb-4"><img src="logo.png" alt="" class="w-20 h-20"><span class="brand text-3xl">Apaçık <b>Ayet</b><small>KUR'AN-I KERİM</small></span></div>
+                <div @click="goHome" class="flex flex-col items-center gap-2 cursor-pointer mb-4"><img src="logo.png" alt="" class="w-20 h-20"><span class="brand text-3xl">Apaçık <b>Ayet</b></span></div>
                 <p class="text-stone-500 text-[10px] uppercase tracking-[0.2em] mb-6">İlim ve Hikmet Yolunda Bir Rehber</p>
                 <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-6 opacity-50">
                     <a v-for="m in MENU" :key="m.id" :href="'#' + m.id" @click.prevent="goPage(m.id)" class="text-xs hover:text-[var(--accent-gold)] transition">{{ m.ad }}</a>
                     <a v-if="EPOSTA" :href="'mailto:' + EPOSTA" class="text-xs hover:text-[var(--accent-gold)] transition">İletişim</a>
+                </div>
+                <div class="flex justify-center gap-4 mb-6">
+                    <a href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" class="sosyal aktif"><i class="fa-brands fa-instagram"></i></a>
+                    <span class="sosyal" title="YouTube (yakında)" aria-label="YouTube, yakında"><i class="fa-brands fa-youtube"></i></span>
+                    <span class="sosyal" title="TikTok (yakında)" aria-label="TikTok, yakında"><i class="fa-brands fa-tiktok"></i></span>
+                    <span class="sosyal" title="X (yakında)" aria-label="X, yakında"><i class="fa-brands fa-x-twitter"></i></span>
                 </div>
                 <p class="text-stone-500 text-[9px]">© 2026 Apaçık Ayet. Tüm Hakları Saklıdır.</p>
             </div>
@@ -614,14 +602,13 @@
 
         const MENU = [
             { id: 'home', ad: 'Ana Sayfa' },
-            { id: 'instagram', ad: 'Instagram' },
+            { id: 'instagram', ad: 'İçerikler' },
             { id: 'ortaklar', ad: 'Ortaklar' },
-            { id: 'destek', ad: 'Destek Ol' },
             { id: 'about', ad: 'Hakkında' }
         ];
         const ORTAKLAR = [
             { ad: 'Nsketch AI', alan: 'nsketch.ai', adres: 'https://nsketch.ai', logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E", metin: 'Yapay zekâ ile görsel, video ve ses üretimi için hepsi bir arada stüdyo.' },
-            { ad: 'Project Tajdid', alan: 'projecttajdid.com', adres: 'https://projecttajdid.com', logo: 'https://projecttajdid.com/assets/logo-hero-BpDoxFkn.webp', metin: 'İslam medeniyeti tarihini etkileşimli haritalarla anlatan Atlas of Islamic Civilizations uygulaması.' }
+            { ad: 'Project Tajdid', alan: 'projecttajdid.com', adres: 'https://projecttajdid.com', logo: 'https://projecttajdid.com/assets/logo-hero-BpDoxFkn.webp', buyut: 2.4, metin: 'İslam medeniyeti tarihini etkileşimli haritalarla anlatan Atlas of Islamic Civilizations uygulaması.' }
         ];
 
         const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -690,14 +677,6 @@
                     if (id === 'home') return;
                     currentPage.value = id;
                     history.replaceState(null, '', '#' + id);
-                };
-                const shareSite = async () => {
-                    const url = location.origin + location.pathname;
-                    try {
-                        if (navigator.share) return await navigator.share({ title: 'Apaçık Ayet', url });
-                        await navigator.clipboard.writeText(url);
-                        showToastMsg("Bağlantı kopyalandı");
-                    } catch {}
                 };
                 const sortMode = ref('revelation');
                 const gununAyeti = ref(null);
@@ -968,7 +947,7 @@
                 });
 
                 return { 
-                    temiz, MENU, ORTAKLAR, menuOpen, goPage, shareSite, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
+                    temiz, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
