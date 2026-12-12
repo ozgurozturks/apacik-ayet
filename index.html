@@ -32,7 +32,9 @@
         a.sosyal:hover, a.sosyal:focus-visible, a.sosyal:active { opacity: 1; color: var(--accent-gold); border-color: var(--accent-gold); }
         .kelime { cursor: pointer; border-radius: 6px; outline: none; -webkit-tap-highlight-color: transparent; }
         .kelime:hover, .kelime:focus { color: var(--accent-gold); }
-        .kelime-balon { position: fixed; z-index: 100; transform: translate(-50%, -100%); width: max-content; max-width: 220px; padding: 6px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--accent-gold); box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; pointer-events: none; }
+        .kelime-balon { position: fixed; z-index: 100; transform: translate(-50%, -100%); width: max-content; max-width: 220px; padding: 6px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--accent-gold); box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; }
+        .kelime-balon.alt { transform: translate(-50%, 0); }
+        .hedef-ayet { border-color: var(--accent-gold) !important; box-shadow: 0 0 0 2px var(--accent-gold); }
     :root {
         --bg-main: #181410; --card-bg: #221d17; --header-bg: #181410;
         --accent-gold: #d9b877; --text-main: #f3ecdd; --text-muted: #b3a893;
@@ -316,7 +318,7 @@
                 <h1 class="text-4xl font-extrabold mb-6">Mealler</h1>
                 <p v-if="mealHata" class="text-sm text-stone-500 mb-4">{{ mealHata }}</p>
                 <div v-if="mealSureler.length" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-                    <select class="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-sm" v-model.number="mealSure" @change="mealYukle" aria-label="Sure seç">
+                    <select class="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-sm" v-model.number="mealSure" @change="hedefAyet = 0; mealYukle()" aria-label="Sure seç">
                         <option v-for="s in mealSureler" :key="s.id" :value="s.id">{{ s.id }}. {{ s.ad }}</option>
                     </select>
                     <select class="w-full p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-sm" v-model="mealYazar" aria-label="Meal seç">
@@ -325,9 +327,9 @@
                     </select>
                 </div>
                 <p v-if="mealYukleniyor" class="text-sm text-stone-500">Yükleniyor…</p>
-                <article v-for="a in mealAyetler.slice(0, mealSinir)" :key="mealSure + ':' + a.n" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-5 mb-4">
+                <article v-for="a in mealAyetler.slice(0, mealSinir)" :key="mealSure + ':' + a.n" :id="'m-' + a.n" :class="{ 'hedef-ayet': hedefAyet === a.n }" style="scroll-margin-top: 90px" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-5 mb-4">
                     <p class="text-xs text-[var(--accent-gold)] font-bold mb-3">{{ a.n }}. ayet</p>
-                    <p dir="rtl" lang="ar" class="text-2xl leading-loose mb-3" style="font-family: 'Amiri', serif"><template v-for="(w, i) in kelimeler(a)" :key="i"><span class="kelime" tabindex="0" @mouseenter="balonAc($event, w)" @focus="balonAc($event, w)" @click="balonAc($event, w)" @mouseleave="balonKapat" @blur="balonKapat">{{ w.ar }}</span>{{ ' ' }}</template></p>
+                    <p dir="rtl" lang="ar" class="text-2xl leading-loose mb-3" style="font-family: 'Amiri', serif"><template v-for="(w, i) in kelimeler(a)" :key="i"><span class="kelime" tabindex="0" @mouseenter="balonAc($event, w)" @focus="balonAc($event, w)" @click="balonAc($event, w)" @mouseleave="balonGizle" @blur="balonGizle">{{ w.ar }}</span>{{ ' ' }}</template></p>
                     <p class="text-sm italic text-stone-500 mb-4">{{ a.ok }}</p>
                     <template v-if="mealYazar">
                         <div v-for="c in mealCeviriler(a)" :key="c.y + c.e" class="border-t border-[var(--border-color)] mt-3 pt-3">
@@ -340,14 +342,19 @@
                     <details v-if="a.k.length" class="mt-3">
                         <summary class="cursor-pointer text-sm font-bold">Kelimeler ({{ a.k.length }})</summary>
                         <div v-for="(k, i) in a.k" :key="i" class="flex flex-wrap justify-between gap-2 border-t border-[var(--border-color)] mt-2 pt-2 text-sm">
-                            <b>{{ k[0] }}</b><span>{{ k[1] }}</span><span class="text-stone-500">{{ k[2] }}</span>
+                            <b>{{ k[0] }}</b><span>{{ k[1] }}</span><button v-if="k[2] && k[2] !== '—'" class="text-stone-500 underline" @click="kokAc(k[2])">{{ k[2] }}</button><span v-else class="text-stone-500">{{ k[2] }}</span>
                         </div>
                     </details>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <button class="chip" @click="ayetPaylas(a)">Bağlantı paylaş</button>
+                        <button class="chip" @click="mealGorsel(a)">Görsel oluştur</button>
+                    </div>
                 </article>
                 <button v-if="mealSinir < mealAyetler.length" class="chip on" @click="mealSinir += 20">Daha fazla ayet göster</button>
-                <div v-if="balon" class="kelime-balon" :style="{ left: balon.x + 'px', top: balon.y + 'px' }" role="tooltip">
+                <div v-if="balon" class="kelime-balon" :class="{ alt: balon.alt }" :style="{ left: balon.x + 'px', top: balon.y + 'px' }" @mouseenter="balonTut" @mouseleave="balonGizle">
                     <p class="text-sm font-bold">{{ balon.anlam }}</p>
                     <p class="text-xs text-stone-500">{{ balon.okunus }}</p>
+                    <button v-if="balon.kok" class="text-xs font-bold underline text-[var(--accent-gold)] mt-1" @click="kokAc(balon.kok)">Bu kökün ayetleri</button>
                 </div>
                 <p class="text-xs text-stone-500 mt-8">Kaynak: <a class="underline" href="https://acikkuran.com" target="_blank" rel="noopener">Açık Kuran</a> · <a class="underline" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Meallerin her biri adı yazan çevirmene aittir.</p>
             </main>
@@ -599,6 +606,26 @@
             </main>
         </div>
 
+        <div v-if="kok" class="modal-bg" @click.self="kok = null">
+            <div class="modal-box">
+                <div class="flex justify-between items-center gap-3 mb-3">
+                    <div>
+                        <p class="font-bold">{{ kok.ad }}</p>
+                        <p v-if="kok.liste" class="text-xs text-stone-500">Bu kök {{ kok.liste.length }} ayette, toplam {{ kok.toplam }} kez geçiyor</p>
+                    </div>
+                    <button class="chip" @click="kok = null" aria-label="Kapat">✕</button>
+                </div>
+                <p v-if="!kok.liste" class="text-sm text-center py-10">{{ kok.hata || 'Hazırlanıyor…' }}</p>
+                <template v-else>
+                    <button v-for="v in kok.liste.slice(0, kok.sinir)" :key="v.s + ':' + v.a" class="block w-full text-left border-t border-[var(--border-color)] py-3" @click="ayeteGit(v.s, v.a)">
+                        <span class="block text-xs font-bold text-[var(--accent-gold)] mb-1">{{ sureAdi(v.s) }} {{ v.s }}:{{ v.a }}</span>
+                        <span v-for="(w, i) in v.w" :key="i" class="block text-sm"><span dir="rtl" lang="ar" style="font-family: 'Amiri', serif" class="text-lg">{{ w[0] }}</span> · {{ w[1] }}</span>
+                    </button>
+                    <button v-if="kok.sinir < kok.liste.length" class="chip on" @click="kok.sinir += 30">Daha fazla göster</button>
+                </template>
+            </div>
+        </div>
+
         <div v-if="imageAyet" class="modal-bg" @click.self="closeImage">
             <div class="modal-box">
                 <div class="flex justify-between items-center mb-3">
@@ -661,7 +688,7 @@
         const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
 
         // Instagram görseli. Ayet metni asla kırpılmaz: sığmazsa null döner.
-        async function drawVerse({ arabic, meal, ref: label, format }) {
+        async function drawVerse({ arabic, meal, ref: label, format, kaynak }) {
             const W = 1080, H = format === 'story' ? 1920 : 1350;
             await Promise.all([
                 document.fonts.load('60px Amiri', arabic || 'ا'),
@@ -687,7 +714,10 @@
                 return lines;
             };
             // Hikâyede üst ve alt kısım Instagram arayüzünün altında kalır
-            const top = format === 'story' ? 260 : 130, bottom = H - (format === 'story' ? 400 : 240);
+            const logo = await new Promise((tamam) => { const img = new Image(); img.onload = () => tamam(img); img.onerror = () => tamam(null); img.src = 'logo.png'; });
+            const logoY = format === 'story' ? 230 : 84;
+            if (logo) x.drawImage(logo, W / 2 - 55, logoY, 110, 110 * logo.height / logo.width);
+            const top = logoY + (logo ? 140 : 30), bottom = H - (format === 'story' ? 400 : 240);
             const width = W - 200;
             let layout = null;
             for (let size = 52; size >= 26 && !layout; size -= 2) {
@@ -711,14 +741,21 @@
             x.direction = 'ltr'; x.font = `400 ${layout.size}px Inter`;
             for (const l of layout.tr) { x.fillText(l, W / 2, y + layout.size * 0.78); y += layout.size * 1.55; }
             x.fillStyle = '#8a6230'; x.font = '600 34px Inter'; x.fillText(label, W / 2, bottom + 60);
-            x.font = '700 58px Caveat'; x.fillText('@apacikayet', W / 2, bottom + 140);
+            if (kaynak) { x.font = '400 22px Inter'; x.fillText(kaynak, W / 2, bottom + 100, W - 180); }
+            x.font = '700 58px Caveat'; x.fillText('@apacikayet', W / 2, bottom + (kaynak ? 155 : 140));
             return c;
         }
         createApp({
             setup() {
-                const currentPage = ref(MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : 'home');
+                // #ayet/2/153 biçimindeki bağlantı doğrudan o ayeti açar
+                const hashAyet = () => {
+                    const m = location.hash.match(/^#ayet\/(\d+)\/(\d+)$/);
+                    return m && +m[1] >= 1 && +m[1] <= 114 ? { s: +m[1], a: +m[2] } : null;
+                };
+                const ilkAyet = hashAyet();
+                const currentPage = ref(ilkAyet ? 'mealler' : MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : 'home');
                 const menuOpen = ref(false);
-                const mealSureler = ref([]), mealAyetler = ref([]), mealSure = ref(1), mealYazar = ref(''), mealSinir = ref(20);
+                const mealSureler = ref([]), mealAyetler = ref([]), mealSure = ref(ilkAyet?.s || 1), mealYazar = ref(''), mealSinir = ref(20);
                 const mealHata = ref(''), mealYukleniyor = ref(false);
                 const mealYazarlar = computed(() => [...new Set(mealAyetler.value.flatMap(a => a.c.map(c => c.y)))]);
                 const mealCeviriler = (a) => a.c.filter(c => c.m && c.y === mealYazar.value);
@@ -733,19 +770,25 @@
                     return (uyuyor ? parca : a.k).map((p, i) => {
                         const k = a.k[i] || [];
                         const [arapca, okunus] = (k[0] || '').split(' — ');
-                        return { ar: uyuyor ? p : arapca, anlam: k[1] || '', okunus: okunus || '' };
+                        return { ar: uyuyor ? p : arapca, anlam: k[1] || '', okunus: okunus || '', kok: k[2] && k[2] !== '—' ? k[2] : '' };
                     });
                 };
                 const balon = ref(null);
-                const balonKapat = () => { balon.value = null; };
+                let balonSaati = 0;
+                const balonTut = () => clearTimeout(balonSaati);
+                const balonKapat = () => { balonTut(); balon.value = null; };
+                // Fare kelimeden kutuya geçebilsin diye kapanış biraz gecikmeli
+                const balonGizle = () => { balonTut(); balonSaati = setTimeout(balonKapat, 300); };
                 const balonAc = (e, w) => {
                     if (!w.anlam) return;
+                    balonTut();
                     const r = e.target.getBoundingClientRect();
                     const x = Math.min(Math.max(r.left + r.width / 2, 116), document.documentElement.clientWidth - 116);
-                    balon.value = { x, y: r.top - 6, anlam: w.anlam, okunus: w.okunus };
+                    const alt = r.top < 170;
+                    balon.value = { x, y: alt ? r.bottom + 6 : r.top - 6, alt, anlam: w.anlam, okunus: w.okunus, kok: w.kok };
                 };
                 window.addEventListener('scroll', balonKapat, { passive: true });
-                document.addEventListener('click', (e) => { if (!e.target.closest('.kelime')) balonKapat(); });
+                document.addEventListener('click', (e) => { if (!e.target.closest('.kelime, .kelime-balon')) balonKapat(); });
                 watch(() => [currentPage.value, mealSure.value], balonKapat);
                 // Dosyalar yer kazanmak için gzip'li tutuluyor
                 const mealJson = async (ad) => {
@@ -753,19 +796,78 @@
                     if (!r.ok) throw new Error(r.status);
                     return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
                 };
+                const hedefAyet = ref(ilkAyet?.a || 0);
+                const hedefeKaydir = () => nextTick(() => document.getElementById('m-' + hedefAyet.value)?.scrollIntoView({ block: 'start' }));
+                const hedefiAc = () => {
+                    if (!hedefAyet.value) return;
+                    mealSinir.value = Math.max(20, hedefAyet.value);
+                    hedefeKaydir();
+                    // Yazı tipleri yüklenince yükseklikler değişebiliyor
+                    setTimeout(hedefeKaydir, 600);
+                };
                 const mealYukle = async () => {
                     const no = mealSure.value;
                     mealHata.value = ''; mealAyetler.value = []; mealSinir.value = 20; mealYukleniyor.value = true;
                     try {
                         if (!mealSureler.value.length) mealSureler.value = await mealJson('surahs');
                         const veri = await mealJson(no);
-                        if (no === mealSure.value) mealAyetler.value = veri;
+                        if (no === mealSure.value) { mealAyetler.value = veri; hedefiAc(); }
                     } catch {
                         mealHata.value = 'Mealler şu an yüklenemedi. Lütfen daha sonra tekrar deneyin.';
                     }
                     mealYukleniyor.value = false;
                 };
                 watch(currentPage, (s) => { if (s === 'mealler' && !mealAyetler.value.length) mealYukle(); }, { immediate: true });
+                const sureAdi = (no) => mealSureler.value.find(s => s.id === no)?.ad || '';
+                const ayeteGit = async (s, a) => {
+                    kok.value = null; balonKapat(); stopAudio();
+                    currentPage.value = 'mealler';
+                    history.replaceState(null, '', `#ayet/${s}/${a}`);
+                    hedefAyet.value = a;
+                    if (mealSure.value === s && mealAyetler.value.length) return hedefiAc();
+                    mealSure.value = s;
+                    await mealYukle();
+                };
+                window.addEventListener('hashchange', () => { const h = hashAyet(); if (h) ayeteGit(h.s, h.a); });
+                const ayetPaylas = async (a) => {
+                    const url = `${location.origin}${location.pathname}#ayet/${mealSure.value}/${a.n}`;
+                    const title = `${sureAdi(mealSure.value)} Suresi, ${a.n}. Ayet`;
+                    if (navigator.share) {
+                        try { await navigator.share({ title, url }); } catch {}
+                        return;
+                    }
+                    try { await navigator.clipboard.writeText(url); showToastMsg('Bağlantı kopyalandı'); }
+                    catch { prompt('Bağlantıyı kopyalayın', url); }
+                };
+                const mealGorsel = (a) => {
+                    if (!mealYazar.value) return showToastMsg('Önce üstten bir meal seçin');
+                    const c = mealCeviriler(a)[0];
+                    if (!c) return showToastMsg('Bu ayette seçilen meal yok');
+                    openImage({
+                        text_arabic: a.ar, text_turkish: temiz(c.m), verse_number: a.n,
+                        sureNo: mealSure.value, sureAd: sureAdi(mealSure.value),
+                        kaynak: `Meal: ${c.y} · acikkuran.com · CC BY-NC-SA 4.0`
+                    });
+                };
+                const kok = ref(null);
+                let kokDizini = null;
+                const kokAc = async (ad) => {
+                    balonKapat();
+                    kok.value = { ad, liste: null, sinir: 30 };
+                    try {
+                        kokDizini ||= await mealJson('kokler');
+                        if (kok.value?.ad !== ad) return;
+                        const ayetMap = new Map();
+                        (kokDizini[ad] || []).forEach(([s, a, ar, anlam]) => {
+                            const key = s + ':' + a;
+                            if (!ayetMap.has(key)) ayetMap.set(key, { s, a, w: [] });
+                            ayetMap.get(key).w.push([ar, anlam]);
+                        });
+                        kok.value = { ad, sinir: 30, liste: [...ayetMap.values()], toplam: (kokDizini[ad] || []).length };
+                    } catch {
+                        if (kok.value?.ad === ad) kok.value = { ad, liste: null, hata: 'Kök listesi şu an yüklenemedi.' };
+                    }
+                };
                 const goPage = (id) => {
                     goHome();
                     if (id === 'home') return;
@@ -831,8 +933,8 @@
                     imageUrl.value = ''; imageError.value = '';
                     const job = ++imageJob, ayet = imageAyet.value;
                     const canvas = await drawVerse({
-                        arabic: withArabic ? ayet.text_arabic : '', meal: ayet.text_turkish, format,
-                        ref: `${surahInfo.value?.name || activeSurah.value.name} Suresi, ${ayet.verse_number}. Ayet`
+                        arabic: withArabic ? ayet.text_arabic : '', meal: ayet.text_turkish, format, kaynak: ayet.kaynak,
+                        ref: `${ayet.sureAd || surahInfo.value?.name || activeSurah.value.name} Suresi, ${ayet.verse_number}. Ayet`
                     });
                     if (job !== imageJob || !imageAyet.value) return;
                     imageCanvas = canvas;
@@ -841,7 +943,7 @@
                 };
                 const openImage = (ayet) => { imageAyet.value = ayet; setImage(imageFormat.value, true); };
                 const closeImage = () => { imageAyet.value = null; imageJob++; };
-                const imageName = () => `apacik-ayet-${activeSurah.value.id}-${imageAyet.value.verse_number}-${imageFormat.value}.png`;
+                const imageName = () => `apacik-ayet-${imageAyet.value.sureNo || activeSurah.value.id}-${imageAyet.value.verse_number}-${imageFormat.value}.png`;
                 const downloadImage = () => {
                     const a = document.createElement('a'); a.href = imageUrl.value; a.download = imageName(); a.click();
                 };
@@ -1041,7 +1143,7 @@
                 });
 
                 return { 
-                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
+                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, ayetPaylas, mealGorsel, kok, kokAc, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
