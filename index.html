@@ -34,6 +34,19 @@
         .kelime:hover, .kelime:focus { color: var(--accent-gold); }
         .kelime-balon { position: fixed; z-index: 100; transform: translate(-50%, -100%); width: max-content; max-width: 220px; padding: 6px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--accent-gold); box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; }
         .kelime-balon.alt { transform: translate(-50%, 0); }
+        .anahtar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #78716c; padding: 6px 0; }
+        .anahtar i { position: relative; width: 30px; height: 17px; border-radius: 99px; background: var(--border-color); transition: background .2s; }
+        .anahtar i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+        .anahtar[aria-checked="true"] i { background: var(--accent-gold); }
+        .anahtar[aria-checked="true"] i::after { transform: translateX(13px); }
+        .anahtar { position: relative; }
+        .anahtar .ipucu { position: absolute; right: 0; top: calc(100% + 6px); width: 220px; padding: 10px 12px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,.12); text-align: left; line-height: 1.45; z-index: 45; opacity: 0; visibility: hidden; transition: opacity .15s; }
+        @media (hover: hover) { .anahtar:hover .ipucu, .anahtar:focus-visible .ipucu { opacity: 1; visibility: visible; } }
+        .kelime-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border-color); margin-top: 10px; padding-top: 10px; }
+        .kelime-ar { font-family: 'Amiri', serif; font-size: 22px; line-height: 1.8; }
+        .kok-hap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; min-width: 88px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 12px; color: var(--accent-gold); }
+        .kok-hap span { font-family: 'Amiri', serif; font-size: 18px; line-height: 1.4; }
+        .kok-hap small { font-size: 10px; color: #78716c; white-space: nowrap; }
         mark { background: rgba(176, 141, 82, .35); color: inherit; border-radius: 3px; }
         .hedef-ayet { border-color: var(--accent-gold) !important; box-shadow: 0 0 0 2px var(--accent-gold); }
     :root {
@@ -346,8 +359,12 @@
                     </template>
                     <details v-if="a.k.length" class="mt-3">
                         <summary class="cursor-pointer text-sm font-bold">Kelimeler ({{ a.k.length }})</summary>
-                        <div v-for="(k, i) in a.k" :key="i" class="flex flex-wrap justify-between gap-2 border-t border-[var(--border-color)] mt-2 pt-2 text-sm">
-                            <b>{{ k[0] }}</b><span>{{ k[1] }}</span><button v-if="k[2] && k[2] !== '—'" class="text-stone-500 underline" @click="kokAc(k[2])">{{ k[2] }}</button><span v-else class="text-stone-500">{{ k[2] }}</span>
+                        <div v-for="(k, i) in a.k" :key="i" class="kelime-satir">
+                            <div class="min-w-0">
+                                <p class="flex flex-wrap items-baseline gap-x-2"><span class="kelime-ar" dir="rtl" lang="ar">{{ k[0].split(' — ')[0] }}</span><span class="text-xs text-stone-500 italic">{{ k[0].split(' — ')[1] }}</span></p>
+                                <p class="text-sm">{{ k[1] }}</p>
+                            </div>
+                            <button v-if="k[2] && k[2] !== '—'" class="kok-hap" @click="kokAc(k[2])" :aria-label="'Bu kökün ayetleri: ' + k[2]"><span lang="ar" dir="rtl">{{ k[2].split(' — ')[0] }}</span><small>{{ k[2].split(' — ')[1] }}</small></button>
                         </div>
                     </details>
                     <div class="flex flex-wrap gap-2 mt-4">
@@ -521,7 +538,10 @@
 </main>
 
             <main v-if="currentPage === 'surah'" class="container-custom py-8 pb-32">
-                <button @click="goHome" class="mb-6 text-stone-500 text-xs font-bold uppercase">← Listeye Dön</button>
+                <div class="flex items-center justify-between mb-6">
+                    <button @click="goHome" class="text-stone-500 text-xs font-bold uppercase">← Listeye Dön</button>
+                    <button class="anahtar" role="switch" :aria-checked="kelimeAcik" aria-describedby="kelime-ipucu" @click="kelimeDegistir">Kelime anlamı<i></i><span id="kelime-ipucu" class="ipucu" role="tooltip">Açıkken Arapça kelimenin üzerine gelince veya dokununca Türkçe anlamı ve kökü görünür.</span></button>
+                </div>
 
                 <div v-if="surahInfo" class="bg-[var(--card-bg)] rounded-3xl p-8 flex flex-col md:flex-row justify-between items-center mb-10 gap-6 border border-[var(--border-color)]">
                     <div class="text-center md:text-left">
@@ -530,7 +550,6 @@
                         </div>
                         <span class="text-stone-500 text-xs uppercase tracking-widest">{{ surahInfo.name_translated }}</span>
                     </div>
-                    <button :class="['chip', { on: kelimeAcik }]" :aria-pressed="kelimeAcik" @click="kelimeDegistir">Kelime anlamları: {{ kelimeAcik ? 'Açık' : 'Kapalı' }}</button>
                     <div class="flex gap-10 text-center">
                         <div><p class="text-[9px] text-stone-500 uppercase mb-1">Arapça</p><p class="font-['Amiri'] text-xl">{{ surahInfo.name_arabic }}</p></div>
                         <div><p class="text-[9px] text-stone-500 uppercase mb-1">İniş</p><p class="text-sm font-bold">{{ surahInfo.revelation_place }}</p></div>
@@ -834,7 +853,10 @@
                 watch(() => [currentPage.value, mealSure.value], balonKapat);
                 // Sure sayfasında kelime anlamları (isteğe bağlı, tercih hatırlanır)
                 const kelimeAcik = ref(load('aa-kelime', false)), kelimeVeri = ref({});
-                const kelimeDegistir = () => { kelimeAcik.value = !kelimeAcik.value; save('aa-kelime', kelimeAcik.value); balonKapat(); };
+                const kelimeDegistir = () => { kelimeAcik.value = !kelimeAcik.value; save('aa-kelime', kelimeAcik.value); balonKapat();
+                    // Dokunmatik ekranda "üzerine gelme" olmadığından açıklama açılışta gösterilir
+                    if (kelimeAcik.value && matchMedia('(hover: none)').matches) showToastMsg('Anlamını görmek için Arapça kelimeye dokunun');
+                };
                 // Dosyalar yer kazanmak için gzip'li tutuluyor
                 const mealJson = async (ad) => {
                     const r = await fetch('data/meal/' + ad + '.json.gz');
