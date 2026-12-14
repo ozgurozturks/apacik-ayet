@@ -33,14 +33,12 @@
         .kelime:hover, .kelime:focus { color: var(--accent-gold); }
         .kelime-balon { position: fixed; z-index: 100; transform: translate(-50%, -100%); width: max-content; max-width: 220px; padding: 6px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--accent-gold); box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; }
         .kelime-balon.alt { transform: translate(-50%, 0); }
-        .anahtar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #78716c; padding: 6px 0; }
-        .anahtar i { position: relative; width: 30px; height: 17px; border-radius: 99px; background: var(--border-color); transition: background .2s; }
+        .anahtar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; font-size: 13px; font-weight: 600; text-align: left; padding: 8px 6px 10px; }
+        .anahtar small { display: block; font-size: 11px; font-weight: 400; color: #8a817a; }
+        .anahtar i { flex-shrink: 0; position: relative; width: 30px; height: 17px; border-radius: 99px; background: var(--border-color); transition: background .2s; }
         .anahtar i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
         .anahtar[aria-checked="true"] i { background: var(--accent-gold); }
         .anahtar[aria-checked="true"] i::after { transform: translateX(13px); }
-        .anahtar { position: relative; }
-        .anahtar .ipucu { position: absolute; right: 0; top: calc(100% + 6px); width: 220px; padding: 10px 12px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,.12); text-align: left; line-height: 1.45; z-index: 45; opacity: 0; visibility: hidden; transition: opacity .15s; }
-        @media (hover: hover) { .anahtar:hover .ipucu, .anahtar:focus-visible .ipucu { opacity: 1; visibility: visible; } }
         .kelime-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border-color); margin-top: 10px; padding-top: 10px; }
         .kelime-ar { font-family: 'Amiri', serif; font-size: 22px; line-height: 1.8; }
         .kok-hap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; min-width: 88px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 12px; color: var(--accent-gold); }
@@ -88,6 +86,9 @@
     .centik::after { content: ''; position: absolute; inset: -12px -10px 0; }  /* parmak için geniş dokunma alanı */
     .centik svg { transition: transform .25s; }
     .centik.acik svg { transform: rotate(180deg); }
+    .ayar-centik { left: auto; right: 14px; transform: none; width: 44px; }
+    .ayar-centik svg, .centik.ayar-centik.acik svg { transform: none; }
+    .ayar-centik.secili { background: var(--accent-gold); color: var(--bg-main); }
     .centik.caliyor { background: var(--accent-gold); color: var(--bg-main); }
     .ses-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; }
     .ses-panel > div { overflow: hidden; min-height: 0; }
@@ -530,7 +531,7 @@
 
     <div class="bilgi-kart mb-8">
         <h2>Kelime anlamları ve kök araması</h2>
-        <p class="!mb-0">Sure sayfasındaki “Kelime anlamı” anahtarını açın veya Mealler bölümüne girin; Arapça bir kelimeye dokununca Türkçe anlamı ve kökü görünür. “Bu kökün ayetleri” ile aynı kökün geçtiği diğer ayetlere ulaşabilirsiniz.</p>
+        <p class="!mb-0">Sure sayfasında alt bardaki ayar çarkından “Kelime anlamı”nı açın veya Mealler bölümüne girin; Arapça bir kelimeye dokununca Türkçe anlamı ve kökü görünür. “Bu kökün ayetleri” ile aynı kökün geçtiği diğer ayetlere ulaşabilirsiniz.</p>
     </div>
 
     <div class="space-y-12 text-[var(--text-muted)] leading-relaxed bg-[var(--card-bg)] p-10 rounded-3xl border border-[var(--border-color)]">
@@ -626,7 +627,6 @@
             <main v-if="currentPage === 'surah'" class="container-custom py-8 pb-32">
                 <div class="flex items-center justify-between mb-6">
                     <button @click="goHome" class="text-stone-500 text-xs font-bold uppercase">← Listeye Dön</button>
-                    <button class="anahtar" role="switch" :aria-checked="kelimeAcik" aria-describedby="kelime-ipucu" @click="kelimeDegistir">Kelime anlamı<i></i><span id="kelime-ipucu" class="ipucu" role="tooltip">Açıkken Arapça kelimenin üzerine gelince veya dokununca Türkçe anlamı ve kökü görünür.</span></button>
                 </div>
 
                 <div v-if="surahInfo" class="bg-[var(--card-bg)] rounded-3xl p-8 flex flex-col md:flex-row justify-between items-center mb-10 gap-6 border border-[var(--border-color)]">
@@ -660,10 +660,7 @@
 
                     <div class="arabic-text mb-6"><template v-if="kelimeAcik && kelimeVeri[ayet.verse_number]"><template v-for="(w, i) in kelimeVeri[ayet.verse_number]" :key="i"><span class="kelime" tabindex="0" @mouseenter="balonAc($event, w)" @focus="balonAc($event, w)" @click="balonAc($event, w)" @mouseleave="balonGizle" @blur="balonGizle">{{ w.ar }}</span>{{ ' ' }}</template></template><template v-else>{{ ayet.text_arabic }}</template></div>
                     <div class="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal text-right italic">{{ ayet.text_latin }}</div>
-                    <details class="mt-3">
-                        <summary class="cursor-pointer text-sm font-bold text-[var(--accent-gold)]">Meal</summary>
-                        <p class="mt-2 text-sm font-normal leading-normal text-left italic">{{ ayet.text_turkish }}</p>
-                    </details>
+                    <p v-if="mealAcik" class="mt-3 text-sm font-normal leading-normal text-left italic">{{ ayet.text_turkish }}</p>
                     
                     <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
                         <div class="flex items-center gap-6">
@@ -683,13 +680,20 @@
                 </div>
 
                 <div class="glass-nav">
-    <button class="centik" :class="{acik: audioOpen, caliyor: continuous || playingSurahId}" @click="audioOpen = !audioOpen"
+    <button class="centik" :class="{acik: audioOpen, caliyor: continuous || playingSurahId}" @click="audioOpen = !audioOpen; ayarAcik = false"
             @touchstart.passive="dokunY = $event.touches[0].clientY" @touchend="kaydir"
             :aria-expanded="audioOpen" :aria-label="audioOpen ? 'Araçları kapat' : 'Araçları aç'">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <button class="centik ayar-centik" :class="{secili: ayarAcik}" @click="ayarAcik = !ayarAcik; audioOpen = false" :aria-expanded="ayarAcik" aria-label="Görünüm ayarları">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+    <div class="ses-panel" :class="{acik: ayarAcik}"><div>
+        <button class="anahtar" role="switch" :aria-checked="mealAcik" @click="mealDegistir"><span>Meal yazısı<small>Ayetlerin altında Türkçe meal</small></span><i></i></button>
+        <button class="anahtar" role="switch" :aria-checked="kelimeAcik" @click="kelimeDegistir"><span>Kelime anlamı<small>Arapça kelimeye dokununca anlamı çıkar</small></span><i></i></button>
+    </div></div>
     <div class="ses-panel" :class="{acik: audioOpen}"><div>
-    <div class="grid grid-cols-3 gap-2 pb-2">
+    <div class="grid grid-cols-2 gap-2 pb-2">
         <button @click="toggleContinuous" :disabled="isLoading || !ayetler.length" :class="['btn-nav audio-btn', { on: continuous }]"
                 :aria-label="continuous ? 'Arapça dinlemeyi durdur' : 'Arapça kesintisiz dinle'">
             <svg v-if="continuous" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
@@ -701,9 +705,6 @@
             <svg v-if="playingSurahId" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
             <svg v-else class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
             <span>Meal</span>
-        </button>
-        <button @click="kelimeDegistir" :class="['btn-nav audio-btn', { on: kelimeAcik }]" :aria-pressed="kelimeAcik" aria-label="Kelime anlamlarını aç veya kapat">
-            <span>Kelime</span>
         </button>
     </div>
     </div></div>
@@ -949,10 +950,19 @@
                     balon.value = { x, y: alt ? r.bottom + 6 : r.top - 6, alt, anlam: w.anlam, okunus: w.okunus, kok: w.kok };
                 };
                 window.addEventListener('scroll', balonKapat, { passive: true });
-                document.addEventListener('click', (e) => { if (!e.target.closest('.kelime, .kelime-balon')) balonKapat(); });
+                document.addEventListener('click', (e) => { if (!e.target.closest('.kelime, .kelime-balon')) balonKapat(); if (!e.target.closest('.glass-nav')) ayarAcik.value = false; });
                 watch(() => [currentPage.value, mealSure.value], balonKapat);
                 // Sure sayfasında kelime anlamları (isteğe bağlı, tercih hatırlanır)
                 const kelimeAcik = ref(load('aa-kelime', false)), kelimeVeri = ref({});
+                const mealAcik = ref(load('aa-meal', false)), ayarAcik = ref(false);
+                // Mealler açılıp kapanınca okunan ayet ekranda aynı yerde kalsın
+                const mealDegistir = async () => {
+                    const kart = () => document.getElementById('v-' + selectedVerseIndex.value);
+                    const once = kart()?.getBoundingClientRect().top;
+                    mealAcik.value = !mealAcik.value; save('aa-meal', mealAcik.value);
+                    await nextTick();
+                    if (once != null) window.scrollBy({ top: kart().getBoundingClientRect().top - once, behavior: 'instant' });
+                };
                 const ortaklar = ref([]), destek = ref({});
                 fetch('ortaklar.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => { ortaklar.value = l; }).catch(() => {});
                 const tl = (n) => Number(n).toLocaleString('tr-TR') + ' TL';
@@ -1445,7 +1455,7 @@
 
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
-                    audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
+                    mealAcik, ayarAcik, mealDegistir, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
                     filteredSureler: computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)))), 
