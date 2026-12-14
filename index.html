@@ -22,8 +22,7 @@
 	<meta name="theme-color" content="#f6efe0">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="vue.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri&family=Caveat:wght@600;700&family=MonteCarlo&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
@@ -233,6 +232,8 @@
         .arabic-text { font-size: 1.5rem; }
     }
 </style>
+<!-- index.html'deki sınıflardan üretilir (Tailwind 3); yeni sınıf eklenince yeniden üretilmeli -->
+<link rel="stylesheet" href="stil.css">
 </head>
 <body>
     <div id="app" class="flex flex-col min-h-screen">
@@ -250,7 +251,7 @@
                     <button class="lg:hidden p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]" @click="menuOpen = !menuOpen" :aria-expanded="menuOpen" aria-label="Menü">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
-                    <button @click="toggleTheme" class="p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]">
+                    <button @click="toggleTheme" aria-label="Açık veya koyu tema" class="p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]">
                         <svg v-if="isDark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l.707.707M6.343 6.343l.707-.707"></path></svg>
                         <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                     </button>
@@ -293,12 +294,12 @@
                 <div class="mt-16">
                     <div class="flex flex-col md:flex-row justify-between gap-6 mb-8">
                         <h2 class="text-xl font-bold">Tüm Sureler</h2>
-                        <div class="flex items-center gap-3">
-                            <div class="flex bg-[var(--card-bg)] p-1 rounded-xl border border-[var(--border-color)]">
+                        <div class="flex items-center gap-3 w-full md:w-auto">
+                            <div class="flex shrink-0 bg-[var(--card-bg)] p-1 rounded-xl border border-[var(--border-color)]">
                                 <button @click="setSort('revelation')" :class="['px-3 py-2 rounded-lg text-[10px] font-bold transition', sortMode === 'revelation' ? 'bg-[var(--accent-gold)] text-[var(--bg-main)]' : 'text-stone-500']">Nuzul</button>
                                 <button @click="setSort('general')" :class="['px-3 py-2 rounded-lg text-[10px] font-bold transition', sortMode === 'general' ? 'bg-[var(--accent-gold)] text-[var(--bg-main)]' : 'text-stone-500']">Genel</button>
                             </div>
-                            <input v-model="searchQuery" type="text" placeholder="Sure ara..." class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-sm outline-none w-56 focus:border-[var(--accent-gold)]">
+                            <input v-model="searchQuery" type="text" placeholder="Sure ara..." class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-sm outline-none flex-1 min-w-0 md:flex-none md:w-56 focus:border-[var(--accent-gold)]">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -512,7 +513,7 @@
             </div>
             <h3 class="text-xl font-bold mb-4 text-[var(--text-main)]">Türkçe Meal</h3>
             <p class="text-[var(--text-muted)] leading-relaxed">
-                Her ayetin başlık bölümünde sade ve anlaşılır Türkçe meali yer almaktadır. Arapça metni okurken anlamını kaybetmeden takip edebilir, Kur'an'ı hem lafzıyla hem manasıyla bir arada deneyimleyebilirsiniz.
+                Sure sayfasında her ayetin altında Türkçe meali yer alır. Mealler bölümünde farklı çevirmenlerin meallerini seçip okuyabilir, seçtiğiniz mealde kelime arayabilirsiniz.
             </p>
         </div>
 
@@ -522,9 +523,14 @@
             </div>
             <h3 class="text-xl font-bold mb-4 text-[var(--text-main)]">Sesli Dinleme</h3>
             <p class="text-[var(--text-muted)] leading-relaxed">
-                Kur'an tilavetiyle her ayeti ayrı ayrı takip edebilecek şekilde sesli olarak dinleyebilirsiniz. Okurken dinlemek, hem tecvidi öğrenmeye hem de kalbe dokunmaya vesile olur.
+                Arapça tilaveti ayet ayet veya kesintisiz, Türkçe meal seslendirmesini ise sure bütünü olarak dinleyebilirsiniz. Okurken dinlemek, hem tecvidi öğrenmeye hem de kalbe dokunmaya vesile olur.
             </p>
         </div>
+    </div>
+
+    <div class="bilgi-kart mb-8">
+        <h2>Kelime anlamları ve kök araması</h2>
+        <p class="!mb-0">Sure sayfasındaki “Kelime anlamı” anahtarını açın veya Mealler bölümüne girin; Arapça bir kelimeye dokununca Türkçe anlamı ve kökü görünür. “Bu kökün ayetleri” ile aynı kökün geçtiği diğer ayetlere ulaşabilirsiniz.</p>
     </div>
 
     <div class="space-y-12 text-[var(--text-muted)] leading-relaxed bg-[var(--card-bg)] p-10 rounded-3xl border border-[var(--border-color)]">
@@ -551,11 +557,11 @@
                 </li>
                 <li class="flex items-center gap-3 text-sm">
                     <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
-                    Hızlı ve Akıllı Arama Sistemi
+                    Sure, Meal ve Kök Araması
                 </li>
                 <li class="flex items-center gap-3 text-sm">
                     <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
-                    Türkçe Meal ile Birlikte Okuma
+                    Farklı Mealler ve Kelime Anlamları
                 </li>
                 <li class="flex items-center gap-3 text-sm">
                     <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
@@ -654,7 +660,10 @@
 
                     <div class="arabic-text mb-6"><template v-if="kelimeAcik && kelimeVeri[ayet.verse_number]"><template v-for="(w, i) in kelimeVeri[ayet.verse_number]" :key="i"><span class="kelime" tabindex="0" @mouseenter="balonAc($event, w)" @focus="balonAc($event, w)" @click="balonAc($event, w)" @mouseleave="balonGizle" @blur="balonGizle">{{ w.ar }}</span>{{ ' ' }}</template></template><template v-else>{{ ayet.text_arabic }}</template></div>
                     <div class="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal text-right italic">{{ ayet.text_latin }}</div>
-                    <div class="text-sm font-normal leading-normal text-left italic">{{ ayet.text_turkish }}</div>
+                    <details class="mt-3">
+                        <summary class="cursor-pointer text-sm font-bold text-[var(--accent-gold)]">Meal</summary>
+                        <p class="mt-2 text-sm font-normal leading-normal text-left italic">{{ ayet.text_turkish }}</p>
+                    </details>
                     
                     <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
                         <div class="flex items-center gap-6">
@@ -883,6 +892,9 @@
             x.font = '700 58px Caveat'; x.fillText('@apacikayet', W / 2, bottom + (kaynak ? 155 : 140));
             return c;
         }
+        // Sure aramasında Türkçe harf, boşluk ve kesme işareti şart olmasın
+        const harfsiz = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]/gu, '');
+
         createApp({
             setup() {
                 // #ayet/2/153 biçimindeki bağlantı doğrudan o ayeti açar
@@ -890,8 +902,19 @@
                     const m = location.hash.match(/^#ayet\/(\d+)\/(\d+)$/);
                     return m && +m[1] >= 1 && +m[1] <= 114 ? { s: +m[1], a: +m[2] } : null;
                 };
-                const ilkAyet = hashAyet();
-                const currentPage = ref(ilkAyet ? 'mealler' : MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : 'home');
+                const hashSure = () => {
+                    const m = location.hash.match(/^#sure\/(\d+)(?:\/(\d+))?$/);
+                    return m && +m[1] >= 1 && +m[1] <= 114 ? { s: +m[1], a: +(m[2] || 1) } : null;
+                };
+                // yeni=true geçmişe kayıt ekler (geri tuşu oraya döner), false yalnızca adresi günceller
+                const adres = (hash, yeni) => {
+                    try {
+                        history[yeni && location.hash !== hash ? 'pushState' : 'replaceState'](null, '', location.pathname + hash);
+                    } catch {}
+                };
+                history.scrollRestoration = 'manual';
+                const ilkAyet = hashAyet(), ilkSure = hashSure();
+                const currentPage = ref(ilkSure ? 'surah' : ilkAyet ? 'mealler' : MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : 'home');
                 const menuOpen = ref(false);
                 const mealSureler = ref([]), mealAyetler = ref([]), mealSure = ref(ilkAyet?.s || 1), mealYazar = ref(''), mealSinir = ref(20);
                 const mealHata = ref(''), mealYukleniyor = ref(false);
@@ -957,9 +980,6 @@
                         else { await navigator.clipboard.writeText(url); showToastMsg('Bağlantı kopyalandı'); }
                     } catch {}
                 };
-                fetch('ortaklar.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : [])
-                    .then(l => { tumOrtaklar.value = l; })
-                    .catch(() => {});
                 const kelimeDegistir = () => { kelimeAcik.value = !kelimeAcik.value; save('aa-kelime', kelimeAcik.value); balonKapat();
                     // Dokunmatik ekranda "üzerine gelme" olmadığından açıklama açılışta gösterilir
                     if (kelimeAcik.value && matchMedia('(hover: none)').matches) showToastMsg('Anlamını görmek için Arapça kelimeye dokunun');
@@ -1053,8 +1073,8 @@
                 const sureAdi = (no) => mealSureler.value.find(s => s.id === no)?.ad || '';
                 const ayeteGit = async (s, a) => {
                     kok.value = null; arama.value = null; balonKapat(); stopAudio();
+                    adres(`#ayet/${s}/${a}`, currentPage.value !== 'mealler');
                     currentPage.value = 'mealler';
-                    history.replaceState(null, '', `#ayet/${s}/${a}`);
                     hedefAyet.value = a;
                     if (mealSure.value === s && mealAyetler.value.length) return hedefiAc();
                     mealSure.value = s;
@@ -1066,7 +1086,20 @@
                     kok.value = null; balonKapat(); stopAudio();
                     goToSurah(sureler.value.find(x => x.id === s) || { id: s, name: sureAdi(s) }, a);
                 };
-                window.addEventListener('hashchange', () => { const h = hashAyet(); if (h) ayeteGit(h.s, h.a); });
+                // Telefonun geri/ileri tuşu: adrese göre doğru sayfayı aç
+                window.addEventListener('popstate', () => {
+                    kok.value = null; arama.value = null; balonKapat(); menuOpen.value = false;
+                    if (imageAyet.value) closeImage();
+                    const ayet = hashAyet(), sure = hashSure();
+                    if (ayet) return ayeteGit(ayet.s, ayet.a);
+                    if (sure) {
+                        if (currentPage.value === 'surah' && activeSurah.value?.id === sure.s) return;
+                        return goToSurah(sureler.value.find(x => x.id === sure.s) || { id: sure.s, name: '' }, sure.a);
+                    }
+                    stopAudio();
+                    currentPage.value = MENU.find(m => '#' + m.id === location.hash)?.id || 'home';
+                    window.scrollTo(0, 0);
+                });
                 const ayetPaylas = async (a) => {
                     const url = `${location.origin}${location.pathname}#ayet/${mealSure.value}/${a.n}`;
                     const title = `${sureAdi(mealSure.value)} Suresi, ${a.n}. Ayet`;
@@ -1108,10 +1141,11 @@
                     }
                 };
                 const goPage = (id) => {
-                    goHome();
-                    if (id === 'home') return;
+                    if (id === 'home') return goHome();
+                    menuOpen.value = false; stopAudio(); window.scrollTo(0, 0);
+                    adres('#' + id, true);
                     currentPage.value = id;
-                    history.replaceState(null, '', '#' + id);
+                    adres('#' + id, false);
                 };
                 const sortMode = ref('revelation');
                 const gununAyeti = ref(null);
@@ -1158,6 +1192,8 @@
                     if (currentPage.value !== 'surah' || isLoading.value || !ayetler.value.length) return;
                     sonOkunan.value = { id: activeSurah.value.id, name: surahInfo.value?.name || activeSurah.value.name, verse: Number(selectedVerseIndex.value) };
                     save('aa-son', sonOkunan.value);
+                    const v = sonOkunan.value.verse;
+                    adres('#sure/' + sonOkunan.value.id + (v > 1 ? '/' + v : ''), false);
                 });
                 const scrollToVerse = (n) => document.getElementById('v-' + n)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 const openAt = async (item) => {
@@ -1222,7 +1258,7 @@
 
                 const goHome = () => {
                     menuOpen.value = false;
-                    history.replaceState(null, '', location.pathname);
+                    adres('', true);
                     window.scrollTo(0, 0);
                     stopAudio();
                     currentPage.value = 'home';
@@ -1266,6 +1302,8 @@
                     stopAudio();
                     isLoading.value = true;
                     activeSurah.value = sure;
+                    // Listeden açınca geçmişe eklenir; sureler arasında gezerken geri tuşu yine listeye döner
+                    adres('#sure/' + sure.id + (verse > 1 ? '/' + verse : ''), currentPage.value !== 'surah');
                     currentPage.value = 'surah';
                     surahInfo.value = null;
                     ayetler.value = [];
@@ -1391,6 +1429,9 @@
                     }
                 };
 
+                const ayetAdresi = (ayet) => `${location.origin}${location.pathname}#sure/${activeSurah.value.id}/${ayet.verse_number}`;
+                const ayetMetni = (ayet) => `"${ayet.text_turkish}" (${surahInfo.value.name} ${ayet.verse_number})`;
+
                 onMounted(() => { 
                     const theme = localStorage.getItem('theme') || 'light';
                     isDark.value = theme === 'dark';
@@ -1399,6 +1440,7 @@
                     fetchSureler('revelation');
                     loadAudioIndex(); // JSON ses tablosunu yükle
                     window.addEventListener('scroll', handleScroll);
+                    if (ilkSure) goToSurah({ id: ilkSure.s, name: '' }, ilkSure.a);
                 });
 
                 return { 
@@ -1406,7 +1448,7 @@
                     audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
-                    filteredSureler: computed(() => sureler.value.filter(s => s.name.toLocaleLowerCase('tr').includes(searchQuery.value.toLocaleLowerCase('tr')))), 
+                    filteredSureler: computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)))), 
                     setSort: (m) => { sortMode.value = m; fetchSureler(m); }, 
                     goToSurah: (s) => goToSurah(s), goHome,
                     scrollToSelected: () => {
@@ -1436,15 +1478,14 @@
                     },
                     // -------------------------------------------------------------------
                     copyVerse: (ayet) => {
-                        const text = `"${ayet.text_turkish}" (${surahInfo.value.name} ${ayet.verse_number})`;
-                        navigator.clipboard.writeText(text).then(() => {
+                        navigator.clipboard.writeText(ayetMetni(ayet) + '\n' + ayetAdresi(ayet)).then(() => {
                             showToastMsg("Ayet Panoya Kopyalandı");
                         });
                     },
-                    shareVerse: (ayet) => {
-                        const text = `"${ayet.text_turkish}" (${surahInfo.value.name} ${ayet.verse_number})`;
-                        if (navigator.share) navigator.share({ text: text });
-                        else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+                    shareVerse: async (ayet) => {
+                        const text = ayetMetni(ayet), url = ayetAdresi(ayet);
+                        if (navigator.share) { try { await navigator.share({ text, url }); } catch {} }
+                        else window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}`);
                     },
                     openSuggestion: (ayet) => {
                         window.location.href = `mailto:${EPOSTA}?subject=Öneri: ${surahInfo.value.name} ${ayet.verse_number}`;

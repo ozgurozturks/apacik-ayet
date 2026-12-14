@@ -1,5 +1,5 @@
-const CACHE_NAME = 'apacik-ayet-v23';
-const assets = ['./index.html', './manifest.json', './quran_audio.json', './icon.png', './logo.png', './ortaklar.json', './destek.json'];
+const CACHE_NAME = 'apacik-ayet-v24';
+const assets = ['./index.html', './manifest.json', './quran_audio.json', './icon.png', './logo.png', './ortaklar.json', './destek.json', './vue.js', './stil.css'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(assets)).then(() => self.skipWaiting()));
@@ -11,13 +11,25 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
-// Kendi dosyalarımız: önce internet (güncellemeler hemen görünsün), yoksa önbellek
+// Dışarıdan gelen yazı tipi/simge dosyaları değişmez: önbellekte varsa oradan ver
+const SABIT = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
+// Kendi dosyalarımız ve sure verisi: önce internet (güncellemeler hemen görünsün), yoksa önbellek
+const VERI = 'apacikkuran.com';
+const DIS = 'apacik-dis'; // sürüm değişince silinmesin diye ayrı ad
+
+const sakla = (ad, istek, res) => {
+  if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(ad).then((c) => c.put(istek, copy)); }
+  return res;
+};
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)); }
-      return res;
-    }).catch(() => caches.match(e.request))
-  );
+  if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  if (SABIT.includes(u.hostname)) {
+    e.respondWith(caches.match(e.request).then((c) => c || fetch(e.request).then((res) => sakla(DIS, e.request, res))));
+    return;
+  }
+  if (u.origin !== location.origin && u.hostname !== VERI) return; // ses dosyaları vb. önbelleğe alınmaz
+  const ad = u.origin === location.origin ? CACHE_NAME : DIS;
+  e.respondWith(fetch(e.request).then((res) => sakla(ad, e.request, res)).catch(() => caches.match(e.request)));
 });
