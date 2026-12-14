@@ -47,6 +47,23 @@
         .kok-hap { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; min-width: 88px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 12px; color: var(--accent-gold); }
         .kok-hap span { font-family: 'Amiri', serif; font-size: 18px; line-height: 1.4; }
         .kok-hap small { font-size: 10px; color: #78716c; white-space: nowrap; }
+        .sira-satir { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; }
+        .sira-no { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 800; border: 1px solid var(--border-color); color: #78716c; }
+        .bilgi-kart { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 22px; }
+        .bilgi-kart h2 { font-weight: 800; margin-bottom: 6px; }
+        .bilgi-kart p { font-size: 14px; color: #78716c; margin-bottom: 14px; }
+        .bilgi-kart a.chip { display: inline-block; }
+        .susleme { color: var(--accent-gold); font-size: 22px; margin-bottom: 8px; text-align: center; }
+        .ortak-kart { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 22px; }
+        .ortak-kart:hover { border-color: var(--accent-gold); }
+        .ortak-logo { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 14px; border-radius: 50%; overflow: hidden; background: #0b0907; box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 4px var(--accent-gold); }
+        .ortak-logo img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+        .destek-kapak { text-align: center; border-radius: 24px; padding: 32px 22px; color: #f7efe0; background: linear-gradient(160deg, #3a2a18, #14100a); }
+        .ilerleme { height: 10px; border-radius: 99px; background: var(--border-color); overflow: hidden; }
+        .ilerleme i { display: block; height: 100%; background: var(--accent-gold); }
+        .tutar { padding: 12px 4px; border-radius: 12px; border: 1px solid var(--border-color); font-size: 14px; font-weight: 700; }
+        .tutar.on { border-color: var(--accent-gold); background: var(--accent-gold); color: #fff; }
+        .destek-dugme { width: 100%; padding: 14px; border-radius: 14px; background: var(--accent-gold); color: #fff; font-weight: 800; }
         mark { background: rgba(176, 141, 82, .35); color: inherit; border-radius: 3px; }
         .hedef-ayet { border-color: var(--accent-gold) !important; box-shadow: 0 0 0 2px var(--accent-gold); }
     :root {
@@ -308,22 +325,85 @@
 
             <main v-if="currentPage === 'ortaklar'" class="container-custom py-10 max-w-3xl mx-auto">
                 <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">← Ana sayfa</button>
-                <h1 class="text-4xl font-extrabold mb-4">Ortaklarımız</h1>
-                <p class="mb-8 leading-relaxed">Apaçık Ayet'in çalışmalarına katkı sunan iş ortaklarımız.</p>
+                <div class="text-center mb-10">
+                    <h1 class="text-4xl font-extrabold mb-3">Hayır Ortaklarımız</h1>
+                    <div class="susleme" aria-hidden="true">۞</div>
+                    <p class="leading-relaxed text-stone-500">Bu yolda bizimle yürüyen, çalışmalarımıza katkı sunan sayfa ve kuruluşlar.</p>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <a v-for="o in ORTAKLAR" :key="o.ad" :href="o.adres" target="_blank" rel="noopener sponsored" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6 block hover:border-[var(--accent-gold)] transition">
-                        <span class="flex items-center justify-center w-16 h-16 mb-4 rounded-2xl overflow-hidden" style="background:#0b0907">
-                            <img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.parentNode.style.display='none'" class="w-full h-full object-contain p-2" :style="o.buyut ? { transform: 'scale(' + o.buyut + ')' } : null">
-                        </span>
-                        <span class="block text-xl font-extrabold mb-1">{{ o.ad }}</span>
-                        <span class="block text-xs text-[var(--accent-gold)] mb-3">{{ o.alan }}</span>
-                        <span class="block text-sm text-stone-500">{{ o.metin }}</span>
+                    <a v-for="o in ortaklar" :key="o.ad" :href="o.adres" target="_blank" rel="noopener sponsored" class="ortak-kart">
+                        <span class="ortak-logo"><img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.style.display='none'" :style="o.buyut ? { transform: 'scale(' + o.buyut + ')' } : null"></span>
+                        <span class="block text-lg font-extrabold">{{ o.ad }}</span>
+                        <span class="block text-xs text-[var(--accent-gold)] mb-2">{{ o.adres.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }}</span>
+                        <span class="block text-sm text-stone-500">{{ o.aciklama }}</span>
                     </a>
                 </div>
-                <div class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-6 mt-8 text-center">
-                    <h2 class="font-bold mb-2">İş ortağımız olun</h2>
-                    <p class="text-sm text-stone-500 mb-4">Değerlerimizle uyumlu ürün ve hizmetler için bize Instagram'dan yazabilirsiniz.</p>
-                    <a class="chip on inline-block" href="https://ig.me/m/apacikayet" target="_blank" rel="noopener">İletişime geç</a>
+                <div class="bilgi-kart mt-8 text-center">
+                    <h2>Siz de ortağımız olun</h2>
+                    <p>Değerlerimizle uyumlu sayfa ve kuruluşlar bize Instagram'dan yazabilir.</p>
+                    <a class="chip on" href="https://ig.me/m/apacikayet" target="_blank" rel="noopener">İletişime geç</a>
+                </div>
+                <p class="text-center text-sm italic text-stone-500 mt-8">“İyilik ve takva (Allah'a karşı gelmekten sakınma) üzere yardımlaşın.”<br><span class="text-xs not-italic">Maide 5:2 · Diyanet İşleri</span></p>
+            </main>
+
+            <main v-if="currentPage === 'destek'" class="container-custom py-10 max-w-3xl mx-auto">
+                <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">← Ana sayfa</button>
+
+                <section class="destek-kapak">
+                    <img src="logo.png" alt="" class="w-16 h-16 mx-auto mb-4 rounded-full">
+                    <h1 class="text-3xl md:text-4xl font-extrabold mb-4">Ücretsiz sunmak,<br>emeksiz olmak demek değil</h1>
+                    <p class="text-sm leading-relaxed opacity-90">“Mallarını Allah yolunda harcayan, sonra da harcadıklarının peşinden (bunları) başa kakmayan ve gönül incitmeyenlerin, Rab'leri katında mükafatları vardır. Onlar için korku yoktur. Onlar üzülmeyeceklerdir de.”</p>
+                    <p class="text-xs mt-2 opacity-70">Bakara 2:262 · Diyanet İşleri</p>
+                </section>
+
+                <section class="bilgi-kart mt-4">
+                    <div class="flex justify-between items-end mb-2">
+                        <p class="!mb-0"><b class="text-2xl text-[var(--accent-gold)]">{{ tl(destek.toplanan || 0) }}</b> toplandı</p>
+                        <p class="!mb-0 text-right">{{ destek.hedef ? 'Hedef ' + tl(destek.hedef) : 'Hedef yakında' }}</p>
+                    </div>
+                    <div class="ilerleme" role="progressbar" :aria-valuenow="yuzde" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: yuzde + '%' }"></i></div>
+                    <p class="!mb-0 mt-2">%{{ yuzde }} · {{ destek.destekciSayisi || 0 }} destekçi</p>
+                </section>
+
+                <section class="bilgi-kart mt-4">
+                    <h2>Sadaka-i cariye</h2>
+                    <p class="!mb-0 leading-relaxed">Bir ayetin okunmasına, bir kelimenin anlaşılmasına vesile olan her katkının, faydalanıldıkça sevabı süren bir hayır olmasını umuyoruz. Apaçık Ayet ücretsizdir; desteğiniz bu çalışmanın yayında kalmasını ve gelişmesini sağlar.</p>
+                </section>
+
+                <section class="bilgi-kart mt-4">
+                    <h2>Destek miktarını seçin</h2>
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        <button v-for="t in destek.tutarlar || []" :key="t" :class="['tutar', { on: secilenTutar === t && !ozelTutar }]" @click="secilenTutar = t; ozelTutar = ''">{{ tl(t) }}</button>
+                    </div>
+                    <input v-model="ozelTutar" type="number" min="1" inputmode="numeric" placeholder="Başka bir tutar (TL)" aria-label="Başka bir tutar (TL)" class="w-full p-3 rounded-xl bg-transparent border border-[var(--border-color)] text-sm mb-3 outline-none focus:border-[var(--accent-gold)]">
+                    <button class="destek-dugme" @click="destekOl">{{ destekTutari ? tl(destekTutari) + ' ile destek ol' : 'Destek ol' }}</button>
+                    <p class="!mb-0 mt-3 text-center text-xs">{{ destek.odemeBaglantisi ? 'Kart bilgileriniz ödeme kuruluşunun güvenli sayfasında alınır.' : 'Ödeme sistemi henüz açık değil, yakında.' }}</p>
+                    <p v-if="destek.izinNo" class="!mb-0 text-center text-xs">Yardım toplama izin no: {{ destek.izinNo }}</p>
+                </section>
+
+                <section class="bilgi-kart mt-4 text-center">
+                    <div class="susleme" aria-hidden="true">۞</div>
+                    <h2>Apaçık Ayet Dostu</h2>
+                    <p class="!mb-0">Destek verenlere teşekkür ederiz; dileyenin adını burada anarız.</p>
+                    <p v-if="destek.destekciler?.length" class="!mb-0 mt-3 font-bold">{{ destek.destekciler.join(' · ') }}</p>
+                </section>
+
+                <h2 class="text-xl font-extrabold mt-10 mb-4 text-center">Nasıl hazırlanıyor?</h2>
+                <ol class="space-y-3">
+                    <li v-for="(a, i) in ASAMALAR" :key="a[0]" class="sira-satir"><span class="sira-no">{{ i + 1 }}</span><span><b class="block">{{ a[0] }}</b><span class="block text-sm text-stone-500">{{ a[1] }}</span></span></li>
+                </ol>
+
+                <h2 class="text-xl font-extrabold mt-10 mb-4 text-center">Desteğiniz neye katkı sağlıyor?</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <a v-for="m in MENU.filter(m => ['mealler', 'instagram'].includes(m.id))" :key="m.id" :href="'#' + m.id" @click.prevent="goPage(m.id)" class="ortak-kart"><b>{{ m.ad }}</b></a>
+                    <a href="#home" @click.prevent="goHome" class="ortak-kart"><b>Sureler ve sesli dinleme</b></a>
+                    <button class="ortak-kart" @click="siteyiPaylas"><b>Siteyi paylaşın</b></button>
+                </div>
+
+                <div class="bilgi-kart mt-8 text-center">
+                    <h2>Kurum veya sayfa mısınız?</h2>
+                    <p>Bireysel destek yerine hayır ortağımız olabilirsiniz.</p>
+                    <a class="chip on" href="#ortaklar" @click.prevent="goPage('ortaklar')">Hayır Ortaklarımız</a>
                 </div>
             </main>
 
@@ -738,11 +818,8 @@
             { id: 'mealler', ad: 'Mealler' },
             { id: 'instagram', ad: 'İçerikler' },
             { id: 'ortaklar', ad: 'Ortaklar' },
+            { id: 'destek', ad: 'Destek Ol' },
             { id: 'about', ad: 'Hakkında' }
-        ];
-        const ORTAKLAR = [
-            { ad: 'Nsketch AI', alan: 'nsketch.ai', adres: 'https://nsketch.ai', logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E", metin: 'Yapay zekâ ile görsel, video ve ses üretimi için hepsi bir arada stüdyo.' },
-            { ad: 'Project Tajdid', alan: 'projecttajdid.com', adres: 'https://projecttajdid.com', logo: 'https://projecttajdid.com/assets/logo-hero-BpDoxFkn.webp', buyut: 2.4, metin: 'İslam medeniyeti tarihini etkileşimli haritalarla anlatan Atlas of Islamic Civilizations uygulaması.' }
         ];
 
         const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -853,6 +930,36 @@
                 watch(() => [currentPage.value, mealSure.value], balonKapat);
                 // Sure sayfasında kelime anlamları (isteğe bağlı, tercih hatırlanır)
                 const kelimeAcik = ref(load('aa-kelime', false)), kelimeVeri = ref({});
+                const ortaklar = ref([]), destek = ref({});
+                fetch('ortaklar.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => { ortaklar.value = l; }).catch(() => {});
+                const tl = (n) => Number(n).toLocaleString('tr-TR') + ' TL';
+                const ASAMALAR = [
+                    ['Metin', 'Arapça metin, okunuş ve farklı mealler bir araya getirilir.'],
+                    ['Kelime ve kök', 'Her kelimenin anlamı ve kökü ayetlerle eşleştirilir.'],
+                    ['Ses', 'Arapça tilavet ve meal seslendirmesi surelere bağlanır.'],
+                    ['Arayüz', 'Telefonda rahat okunacak şekilde tasarlanır ve denenir.'],
+                    ['Paylaşım', 'Ayetlerden görsel kartlar ve Instagram içerikleri hazırlanır.']
+                ];
+                const secilenTutar = ref(0), ozelTutar = ref('');
+                const destekTutari = computed(() => Number(ozelTutar.value) > 0 ? Number(ozelTutar.value) : secilenTutar.value);
+                const yuzde = computed(() => destek.value.hedef ? Math.min(100, Math.round(100 * (destek.value.toplanan || 0) / destek.value.hedef)) : 0);
+                const destekOl = () => {
+                    const adres = destek.value.odemeBaglantisi;
+                    if (!adres) return showToastMsg('Ödeme sistemi henüz açık değil');
+                    if (!destekTutari.value) return showToastMsg('Önce bir tutar seçin');
+                    window.open(adres.replace('{tutar}', destekTutari.value), '_blank', 'noopener');
+                };
+                fetch('destek.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(d => { destek.value = d; }).catch(() => {});
+                const siteyiPaylas = async () => {
+                    const url = location.origin + location.pathname;
+                    try {
+                        if (navigator.share) await navigator.share({ title: 'Apaçık Ayet', url });
+                        else { await navigator.clipboard.writeText(url); showToastMsg('Bağlantı kopyalandı'); }
+                    } catch {}
+                };
+                fetch('ortaklar.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : [])
+                    .then(l => { tumOrtaklar.value = l; })
+                    .catch(() => {});
                 const kelimeDegistir = () => { kelimeAcik.value = !kelimeAcik.value; save('aa-kelime', kelimeAcik.value); balonKapat();
                     // Dokunmatik ekranda "üzerine gelme" olmadığından açıklama açılışta gösterilir
                     if (kelimeAcik.value && matchMedia('(hover: none)').matches) showToastMsg('Anlamını görmek için Arapça kelimeye dokunun');
@@ -1295,7 +1402,7 @@
                 });
 
                 return { 
-                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ORTAKLAR, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
+                    temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'apacik-ayet-v20';
-const assets = ['./index.html', './manifest.json', './quran_audio.json', './icon.png', './logo.png'];
+const CACHE_NAME = 'apacik-ayet-v23';
+const assets = ['./index.html', './manifest.json', './quran_audio.json', './icon.png', './logo.png', './ortaklar.json', './destek.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(assets)).then(() => self.skipWaiting()));

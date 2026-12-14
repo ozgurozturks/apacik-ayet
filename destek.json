@@ -1,0 +1,16 @@
+{
+  "odemeBaglantisi": "",
+  "izinNo": "",
+  "hedef": 0,
+  "toplanan": 0,
+  "destekciSayisi": 0,
+  "tutarlar": [
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2500
+  ],
+  "destekciler": []
+}
