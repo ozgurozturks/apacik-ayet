@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apacik-ayet-v16';
+const CACHE_NAME = 'apacik-ayet-v18';
 const assets = ['./index.html', './manifest.json', './quran_audio.json', './icon.png', './logo.png'];
 
 self.addEventListener('install', (e) => {
