@@ -33,6 +33,15 @@
         .kelime { cursor: pointer; border-radius: 6px; outline: none; -webkit-tap-highlight-color: transparent; }
         .kelime:hover, .kelime:focus { color: var(--accent-gold); }
         .kelime-balon { position: fixed; z-index: 100; transform: translate(-50%, -100%); width: max-content; max-width: 220px; padding: 6px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--accent-gold); box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; }
+        .ozet-sade { list-style: none; }
+        .ozet-sade::-webkit-details-marker { display: none; }
+        @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        .gun-kart { position: relative; }
+        .gun-kart::before, .gun-kart::after { content: ''; position: absolute; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, color-mix(in srgb, var(--accent-gold) 35%, transparent) 290deg, var(--accent-gold) 340deg, transparent 360deg); animation: gun-don 7s linear infinite; }
+        .gun-kart::before { inset: -1px; padding: 1.5px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+        .gun-kart::after { inset: -5px; z-index: -1; filter: blur(10px); opacity: .5; }
+        @keyframes gun-don { to { --ang: 360deg; } }
+        @media (prefers-reduced-motion: reduce) { .gun-kart::before, .gun-kart::after { animation: none; } }
         .kelime-balon.alt { transform: translate(-50%, 0); }
         .ayar-satiri { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; border-top: 1px solid var(--border-color); margin-bottom: 8px; padding-top: 4px; }
         .anahtar { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; font-size: 12px; font-weight: 600; white-space: nowrap; }
@@ -275,7 +284,7 @@
 
         <div class="flex-grow">
             <main v-if="currentPage === 'home'" class="container-custom pb-20">
-                <div v-if="gununAyeti" class="bg-[var(--card-bg)] p-8 rounded-3xl text-center mt-10 max-w-2xl mx-auto border border-[var(--border-color)]">
+                <div v-if="gununAyeti" class="gun-kart bg-[var(--card-bg)] p-8 rounded-3xl text-center mt-10 max-w-2xl mx-auto border border-[var(--border-color)]">
                     <div class="text-[10px] text-stone-500 font-bold uppercase mb-3 tracking-widest">{{ t('Günün Ayeti') }}</div>
                     <p class="text-lg italic mb-3">"{{ gununAyeti.text_turkish }}"</p>
                     <div class="text-stone-500 text-xs">{{ etiket(gununAyeti.surah_id, gununAyeti.surah_name, gununAyeti.verse_number) }}</div>
@@ -371,7 +380,7 @@
                 <section class="bilgi-kart mt-4">
                     <div class="flex justify-between items-end mb-2">
                         <p class="!mb-0"><b class="text-2xl text-[var(--accent-gold)]">{{ tl(destek.toplanan || 0) }}</b> {{ t('toplandı') }}</p>
-                        <p class="!mb-0 text-right">{{ destek.hedef ? t('Hedef') + ' ' + tl(destek.hedef) : t('Hedef yakında') }}</p>
+                        <p v-if="destek.hedef" class="!mb-0 text-right">{{ t('Hedef') }} {{ tl(destek.hedef) }}</p>
                     </div>
                     <div class="ilerleme" role="progressbar" :aria-valuenow="yuzde" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: yuzde + '%' }"></i></div>
                     <p class="!mb-0 mt-2">{{ EN_ON ? yuzde + '%' : '%' + yuzde }} · {{ destek.destekciSayisi || 0 }} {{ t('destekçi') }}</p>
@@ -450,7 +459,7 @@
                         <p v-if="!mealCeviriler(a).length" class="text-xs text-stone-500">{{ t('Bu ayette seçilen meal yok.') }}</p>
                     </template>
                     <details v-if="a.k.length" class="mt-3">
-                        <summary class="cursor-pointer text-sm font-bold">{{ t('Kelimeler') }} ({{ a.k.length }})</summary>
+                        <summary class="ozet-sade cursor-pointer text-sm font-bold">{{ t('Kelimeler') }} ({{ a.k.length }})</summary>
                         <div v-for="(k, i) in a.k" :key="i" class="kelime-satir">
                             <div class="min-w-0">
                                 <p class="flex flex-wrap items-baseline gap-x-2"><span class="kelime-ar" dir="rtl" lang="ar">{{ k[0].split(' — ')[0] }}</span><span class="text-xs text-stone-500 italic">{{ k[0].split(' — ')[1] }}</span></p>
@@ -999,14 +1008,22 @@
                 const balonTut = () => clearTimeout(balonSaati);
                 const balonKapat = () => { balonTut(); balon.value = null; };
                 // Fare kelimeden kutuya geçebilsin diye kapanış biraz gecikmeli
-                const balonGizle = () => { balonTut(); balonSaati = setTimeout(balonKapat, 300); };
+                const balonGizle = () => { balonTut(); if (balon.value?.sabit) return; balonSaati = setTimeout(balonKapat, 300); };
                 const balonAc = (e, w) => {
                     if (!w.anlam) return;
                     balonTut();
-                    const r = e.target.getBoundingClientRect();
+                    const el = e.currentTarget || e.target;
+                    const tik = e.type === 'click';
+                    // Aynı kelimeye tekrar tıklanınca balon kapanır
+                    if (balon.value && balon.value.el === el) {
+                        if (tik && balon.value.sabit) { balonKapat(); return; }
+                        if (tik) balon.value.sabit = true;
+                        return;
+                    }
+                    const r = el.getBoundingClientRect();
                     const x = Math.min(Math.max(r.left + r.width / 2, 116), document.documentElement.clientWidth - 116);
                     const alt = r.top < 170;
-                    balon.value = { x, y: alt ? r.bottom + 6 : r.top - 6, alt, anlam: w.anlam, okunus: w.okunus, kok: w.kok };
+                    balon.value = { el, sabit: tik, x, y: alt ? r.bottom + 6 : r.top - 6, alt, anlam: w.anlam, okunus: w.okunus, kok: w.kok };
                 };
                 window.addEventListener('scroll', balonKapat, { passive: true });
                 document.addEventListener('click', (e) => { if (!e.target.closest('.kelime, .kelime-balon')) balonKapat(); });
