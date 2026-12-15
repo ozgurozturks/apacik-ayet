@@ -1,14 +1,16 @@
 [
-  {
-    "ad": "Nsketch AI",
-    "adres": "https://nsketch.ai",
-    "logo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E",
-    "aciklama": "Yapay zekâ ile görsel, video ve ses üretimi için hepsi bir arada stüdyo."
-  },
-  {
-    "ad": "Project Tajdid",
-    "adres": "https://projecttajdid.com",
-    "logo": "https://projecttajdid.com/favicon.png",
-    "aciklama": "İslam medeniyeti tarihini etkileşimli haritalarla anlatan Atlas of Islamic Civilizations uygulaması."
-  }
+ {
+  "ad": "Nsketch AI",
+  "adres": "https://nsketch.ai",
+  "logo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E",
+  "aciklama": "Yapay zekâ ile görsel, video ve ses üretimi için hepsi bir arada stüdyo.",
+  "aciklamaEn": "An all-in-one studio for creating images, video and audio with AI."
+ },
+ {
+  "ad": "Project Tajdid",
+  "adres": "https://projecttajdid.com",
+  "logo": "https://projecttajdid.com/favicon.png",
+  "aciklama": "İslam medeniyeti tarihini etkileşimli haritalarla anlatan Atlas of Islamic Civilizations uygulaması.",
+  "aciklamaEn": "Atlas of Islamic Civilizations, an app that tells the history of Islamic civilization through interactive maps."
+ }
 ]
