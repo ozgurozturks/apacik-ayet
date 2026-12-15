@@ -36,12 +36,11 @@
         .ozet-sade { list-style: none; }
         .ozet-sade::-webkit-details-marker { display: none; }
         @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-        .gun-kart { position: relative; }
-        .gun-kart::before, .gun-kart::after { content: ''; position: absolute; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, color-mix(in srgb, var(--accent-gold) 35%, transparent) 290deg, var(--accent-gold) 340deg, transparent 360deg); animation: gun-don 7s linear infinite; }
-        .gun-kart::before { inset: -1px; padding: 1.5px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-        .gun-kart::after { inset: -5px; z-index: -1; filter: blur(10px); opacity: .5; }
+        .gun-kart, .sure-card { position: relative; }
+        .gun-kart::before, .sure-card:hover::before { content: ''; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, color-mix(in srgb, var(--accent-gold) 35%, transparent) 290deg, var(--accent-gold) 340deg, transparent 360deg); animation: gun-don 7s linear infinite; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+        .sure-card:hover::before { padding: 1px; opacity: .6; animation-duration: 5s; }
         @keyframes gun-don { to { --ang: 360deg; } }
-        @media (prefers-reduced-motion: reduce) { .gun-kart::before, .gun-kart::after { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .gun-kart::before, .sure-card:hover::before { animation: none; } }
         .kelime-balon.alt { transform: translate(-50%, 0); }
         .ayar-satiri { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; border-top: 1px solid var(--border-color); margin-bottom: 8px; padding-top: 4px; }
         .anahtar { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; font-size: 12px; font-weight: 600; white-space: nowrap; }
