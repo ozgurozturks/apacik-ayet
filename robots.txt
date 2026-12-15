@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /sayac.php
+Disallow: /istatistik.php
+
+Sitemap: https://apacikayet.com/sitemap.xml

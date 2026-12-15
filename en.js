@@ -178,4 +178,6 @@ window.EN={
 "Hedef yakında": "Goal coming soon",
 "Kart bilgileriniz ödeme kuruluşunun güvenli sayfasında alınır.": "Your card details are collected on the payment provider's secure page.",
 "Ödeme sistemi henüz açık değil, yakında.": "The payment system is not open yet; coming soon."
+,
+"Çerezsiz ve anonim ziyaret sayımı": "Cookie-free, anonymous visit counting"
 };
