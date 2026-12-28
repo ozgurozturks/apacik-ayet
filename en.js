@@ -17,7 +17,7 @@ window.EN={
 "Apaçık Ayet Instagram gönderileri": "Apaçık Ayet Instagram posts",
 "Gönderiler görünmüyorsa": "If the posts don't appear",
 "Instagram'da açın": "Open on Instagram",
-"Hayır Ortaklarımız": "Charity Partners",
+"İş Ortakları ve Destekçiler": "Business Partners and Supporters",
 "Bu yolda bizimle yürüyen, çalışmalarımıza katkı sunan sayfa ve kuruluşlar.": "Pages and organizations walking with us on this path and contributing to our work.",
 "Siz de ortağımız olun": "Become our partner",
 "Değerlerimizle uyumlu sayfa ve kuruluşlar bize Instagram'dan yazabilir.": "Pages and organizations that share our values can message us on Instagram.",

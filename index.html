@@ -85,6 +85,12 @@
         .susleme { color: var(--accent-gold); font-size: 22px; margin-bottom: 8px; text-align: center; }
         .ortak-kart { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 22px; }
         .ortak-kart:hover { border-color: var(--accent-gold); }
+        .ortak-satir { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; }
+        .ortak-satir:hover { border-color: var(--accent-gold); }
+        .ortak-sira { width: 22px; text-align: center; font-size: 12px; font-weight: 800; color: var(--accent-gold); flex-shrink: 0; }
+        .ortak-mini { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #0b0907; box-shadow: 0 0 0 1px var(--accent-gold); flex-shrink: 0; }
+        .ortak-mini img { width: 100%; height: 100%; object-fit: contain; padding: 7px; }
+        .ortak-tutar { flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: var(--accent-gold); background: color-mix(in srgb, var(--accent-gold) 14%, transparent); }
         .ortak-logo { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 14px; border-radius: 50%; overflow: hidden; background: #0b0907; box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 4px var(--accent-gold); }
         .ortak-logo img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
         .destek-kapak { text-align: center; border-radius: 24px; padding: 32px 22px; color: #f7efe0; background: linear-gradient(160deg, #3a2a18, #14100a); }
@@ -417,18 +423,20 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
                     <div class="md:sticky md:top-24">
 <div class="text-center mb-8">
-                    <h2 class="text-3xl font-extrabold mb-3">{{ t('Hayır Ortaklarımız') }}</h2>
+                    <h2 class="text-3xl font-extrabold mb-3">{{ t('İş Ortakları ve Destekçiler') }}</h2>
                     <div class="susleme" aria-hidden="true">۞</div>
                     <p class="leading-relaxed text-stone-500">{{ t('Bu yolda bizimle yürüyen, çalışmalarımıza katkı sunan sayfa ve kuruluşlar.') }}</p>
                 </div>
-                <div class="grid grid-cols-1 gap-4">
-                    <a v-for="o in ortaklar" :key="o.ad" :href="o.adres" target="_blank" rel="noopener sponsored" class="ortak-kart">
-                        <span class="ortak-logo"><img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.style.display='none'" :style="o.buyut ? { transform: 'scale(' + o.buyut + ')' } : null"></span>
-                        <span class="block text-lg font-extrabold">{{ o.ad }}</span>
-                        <span class="block text-xs text-[var(--accent-gold)] mb-2">{{ o.adres.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }}</span>
-                        <span class="block text-sm text-stone-500">{{ (EN_ON && o.aciklamaEn) || o.aciklama }}</span>
-                    </a>
-                </div>
+                <ol class="space-y-2">
+                    <li v-for="(o, i) in ortaklarSirali" :key="o.ad">
+                        <a :href="o.adres" target="_blank" rel="noopener sponsored" class="ortak-satir" :title="(EN_ON && o.aciklamaEn) || o.aciklama">
+                            <span class="ortak-sira">{{ i + 1 }}</span>
+                            <span class="ortak-mini"><img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.style.display='none'"></span>
+                            <span class="min-w-0 flex-1"><b class="block text-sm font-extrabold truncate">{{ o.ad }}</b><span class="block text-xs text-[var(--accent-gold)] truncate">{{ o.adres.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }}</span></span>
+                            <span v-if="o.destek" class="ortak-tutar">{{ EN_ON ? '$' + o.destek + ' support' : o.destek + '$ destek' }}</span>
+                        </a>
+                    </li>
+                </ol>
                 <div class="bilgi-kart mt-8 text-center">
                     <h2>{{ t('Siz de ortağımız olun') }}</h2>
                     <p>{{ t('Değerlerimizle uyumlu sayfa ve kuruluşlar bize Instagram\'dan yazabilir.') }}</p>
@@ -476,10 +484,6 @@
                     <p v-if="destek.destekciler?.length" class="!mb-0 mt-3 font-bold">{{ destek.destekciler.join(' · ') }}</p>
                 </section>
 
-                <section class="mt-8 text-center">
-                    <h2 class="text-base font-extrabold mb-1">{{ t('Nasıl hazırlanıyor?') }}</h2>
-                    <p class="text-sm text-stone-500 !mb-0">{{ t('Metin, kelime ve kök, ses, arayüz ve paylaşım adımları tek tek hazırlanır ve telefonda denenir.') }}</p>
-                </section>
                     </div>
                 </div>
             </main>
@@ -1177,6 +1181,7 @@
                     if (once != null) window.scrollBy({ top: kart().getBoundingClientRect().top - once, behavior: 'instant' });
                 };
                 const ortaklar = ref([]), destek = ref({});
+                const ortaklarSirali = computed(() => [...ortaklar.value].sort((a, b) => (b.destek || 0) - (a.destek || 0)));
                 fetch('ortaklar.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => { ortaklar.value = l; }).catch(() => {});
                 const tl = (n) => Number(n).toLocaleString(EN_ON ? 'en-US' : 'tr-TR') + (EN_ON ? ' TRY' : ' TL');
                 const ASAMALAR = [
@@ -1833,7 +1838,7 @@
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
-                    karsila, karsilaKapat, karsilaSure, aramaOdak, anaAra, okunusAra, araHepsi, araKaydir, aramaTemizle, araSekme, sekmeli, arapVar, arapN, arapAra, dilMenu, dilSec, ayetRef, aramaEnter, ayeteSure,
+                    karsila, karsilaKapat, karsilaSure, aramaOdak, ortaklarSirali, anaAra, okunusAra, araHepsi, araKaydir, aramaTemizle, araSekme, sekmeli, arapVar, arapN, arapAra, dilMenu, dilSec, ayetRef, aramaEnter, ayeteSure,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
                     filteredSureler,
