@@ -1,5 +1,5 @@
-const CACHE_NAME = 'apacik-ayet-v33';
-const assets = ['./index.html', './manifest.json', './icon.png', './logo.png', './ortaklar.json', './destek.json', './vue.js', './stil.css', './sayfalar.json', './en.js'];
+const CACHE_NAME = 'apacik-ayet-v34';
+const assets = ['./index.html', './manifest.json', './icon.png', './logo.png', './ortaklar.json', './destek.json', './vue.js', './stil.css', './sayfalar.json', './en.js', './bayrak-tr.svg', './bayrak-gb.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(assets)).then(() => self.skipWaiting()));

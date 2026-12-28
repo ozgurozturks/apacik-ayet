@@ -186,8 +186,5 @@ window.EN={
 "Fatiha'dan başla": "Start with Al-Fatiha",
 "Mealleri keşfet": "Explore translations",
 "Sure ve ayet ara": "Search surahs and verses",
-"Sure ara": "Search surahs",
-"Ayeti tekrarla": "Repeat verse",
-"Hız": "Speed",
-"Dinleme hızı": "Playback speed"
+"Sure ara": "Search surahs"
 };

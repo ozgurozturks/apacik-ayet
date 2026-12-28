@@ -54,6 +54,9 @@
         @keyframes gun-don { to { --ang: 360deg; } }
         @media (prefers-reduced-motion: reduce) { .gun-kart::before, .sure-card:hover::before { animation: none; } }
         .kelime-balon.alt { transform: translate(-50%, 0); }
+        .bayrak-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; border-radius: 6px; opacity: .45; transition: opacity .2s, background .2s; }
+        .bayrak-btn img { width: 22px; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+        .bayrak-btn.on { opacity: 1; background: color-mix(in srgb, var(--accent-gold) 18%, transparent); }
         .ayar-satiri { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; border-top: 1px solid var(--border-color); margin-bottom: 8px; padding-top: 4px; }
         .anahtar { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; font-size: 12px; font-weight: 600; white-space: nowrap; }
         .anahtar i { flex-shrink: 0; position: relative; width: 30px; height: 17px; border-radius: 99px; background: var(--border-color); transition: background .2s; }
@@ -281,7 +284,10 @@
                     <button class="lg:hidden p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]" @click="menuOpen = !menuOpen" :aria-expanded="menuOpen" :aria-label="t('Menü')">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
-                    <button @click="dilDegistir" :aria-label="EN_ON ? 'Türkçe' : 'English'" :title="EN_ON ? 'Türkçe' : 'English'" lang="en" class="px-2.5 py-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)] text-xs font-bold text-[var(--accent-gold)]">{{ EN_ON ? 'TR' : 'EN' }}</button>
+                    <div class="flex gap-1 p-1 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]" role="group" aria-label="Language">
+                        <button @click="EN_ON && dilDegistir()" :aria-pressed="!EN_ON" aria-label="Türkçe" title="Türkçe" lang="tr" :class="['bayrak-btn', { on: !EN_ON }]"><img src="bayrak-tr.svg" alt="" width="24" height="18"></button>
+                        <button @click="!EN_ON && dilDegistir()" :aria-pressed="EN_ON" aria-label="English" title="English" lang="en" :class="['bayrak-btn', { on: EN_ON }]"><img src="bayrak-gb.svg" alt="" width="24" height="18"></button>
+                    </div>
                     <button @click="toggleTheme" :aria-label="t('Açık veya koyu tema')" class="p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]">
                         <svg v-if="isDark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l.707.707M6.343 6.343l.707-.707"></path></svg>
                         <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
@@ -345,7 +351,7 @@
                         </div>
                     </div>
                     <div v-if="!EN_ON && (ayetRef || searchQuery.trim().length >= 3)" class="flex flex-wrap gap-2 mb-6 -mt-3">
-                        <button v-if="ayetRef" class="chip on" @click="ayeteGit(ayetRef.s, ayetRef.a)">{{ sureAdi(ayetRef.s) }} {{ ayetRef.s }}:{{ ayetRef.a }} {{ t('ayetine git') }} ›</button>
+                        <button v-if="ayetRef" class="chip on" @click="ayeteSure(ayetRef.s, ayetRef.a)">{{ sureAdi(ayetRef.s) }} {{ ayetRef.s }}:{{ ayetRef.a }} {{ t('ayetine git') }} ›</button>
                         <button v-if="!ayetRef && searchQuery.trim().length >= 3" class="chip" @click="anaAra">“{{ searchQuery.trim() }}” {{ t('meallerde ara') }} ›</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -370,14 +376,16 @@
                 <p class="text-xs text-stone-500 mt-3">{{ t('Gönderiler görünmüyorsa') }} <a class="underline" href="https://www.instagram.com/apacikayet/" target="_blank" rel="noopener">{{ t('Instagram\'da açın') }}</a>.</p>
             </main>
 
-            <main v-if="currentPage === 'ortaklar'" class="container-custom py-10 max-w-3xl mx-auto">
+            <main v-if="currentPage === 'destek'" class="container-custom py-10 max-w-6xl mx-auto">
                 <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">{{ t('← Ana sayfa') }}</button>
-                <div class="text-center mb-10">
-                    <h1 class="text-4xl font-extrabold mb-3">{{ t('Hayır Ortaklarımız') }}</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+                    <div class="md:sticky md:top-24">
+<div class="text-center mb-8">
+                    <h2 class="text-3xl font-extrabold mb-3">{{ t('Hayır Ortaklarımız') }}</h2>
                     <div class="susleme" aria-hidden="true">۞</div>
                     <p class="leading-relaxed text-stone-500">{{ t('Bu yolda bizimle yürüyen, çalışmalarımıza katkı sunan sayfa ve kuruluşlar.') }}</p>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <a v-for="o in ortaklar" :key="o.ad" :href="o.adres" target="_blank" rel="noopener sponsored" class="ortak-kart">
                         <span class="ortak-logo"><img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.style.display='none'" :style="o.buyut ? { transform: 'scale(' + o.buyut + ')' } : null"></span>
                         <span class="block text-lg font-extrabold">{{ o.ad }}</span>
@@ -391,12 +399,9 @@
                     <a class="chip on" href="https://ig.me/m/apacikayet" target="_blank" rel="noopener">{{ t('İletişime geç') }}</a>
                 </div>
                 <p class="text-center text-sm italic text-stone-500 mt-8">{{ t('“İyilik ve takva (Allah\'a karşı gelmekten sakınma) üzere yardımlaşın.”') }}<br><span class="text-xs not-italic">{{ t('Maide 5:2 · Diyanet İşleri') }}</span></p>
-            </main>
-
-            <main v-if="currentPage === 'destek'" class="container-custom py-10 max-w-3xl mx-auto">
-                <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">{{ t('← Ana sayfa') }}</button>
-
-                <section class="destek-kapak">
+                                </div>
+                    <div>
+<section class="destek-kapak">
                     <img src="logo.png" alt="" class="w-16 h-16 mx-auto mb-4 rounded-full">
                     <h1 class="text-3xl md:text-4xl font-extrabold mb-4">{{ t('Ücretsiz sunmak,') }}<br>{{ t('emeksiz olmak demek değil') }}</h1>
                     <p class="text-sm leading-relaxed opacity-90">{{ t('“Mallarını Allah yolunda harcayan, sonra da harcadıklarının peşinden (bunları) başa kakmayan ve gönül incitmeyenlerin, Rab\'leri katında mükafatları vardır. Onlar için korku yoktur. Onlar üzülmeyeceklerdir de.”') }}</p>
@@ -446,11 +451,7 @@
                     <a href="#home" @click.prevent="goHome" class="ortak-kart"><b>{{ t('Sureler ve sesli dinleme') }}</b></a>
                     <button class="ortak-kart" @click="siteyiPaylas"><b>{{ t('Siteyi paylaşın') }}</b></button>
                 </div>
-
-                <div class="bilgi-kart mt-8 text-center">
-                    <h2>{{ t('Kurum veya sayfa mısınız?') }}</h2>
-                    <p>{{ t('Bireysel destek yerine hayır ortağımız olabilirsiniz.') }}</p>
-                    <a class="chip on" href="#ortaklar" @click.prevent="goPage('ortaklar')">{{ t('Hayır Ortaklarımız') }}</a>
+                    </div>
                 </div>
             </main>
 
@@ -767,8 +768,6 @@
     <div class="ayar-satiri">
         <button class="anahtar" role="switch" :aria-checked="mealAcik" @click="mealDegistir">{{ t('Meal yazısı') }}<i></i></button>
         <button v-if="!EN_ON" class="anahtar" role="switch" :aria-checked="kelimeAcik" @click="kelimeDegistir">{{ t('Kelime anlamı') }}<i></i></button>
-        <button class="anahtar" role="switch" :aria-checked="tekrar" @click="tekrar = !tekrar">{{ t('Ayeti tekrarla') }}<i></i></button>
-        <button class="anahtar" style="border:1px solid var(--border-color);border-radius:10px" @click="hizDegistir" :aria-label="t('Dinleme hızı')">{{ t('Hız') }}: {{ hiz }}×</button>
     </div>
     </div></div>
     <div class="flex items-center justify-between gap-2">
@@ -936,7 +935,6 @@
             { id: 'home', ad: t('Ana Sayfa') },
             { id: 'mealler', ad: t('Mealler') },
             { id: 'instagram', ad: t('İçerikler') },
-            { id: 'ortaklar', ad: t('Ortaklar') },
             { id: 'destek', ad: t('Destek Ol') },
             { id: 'about', ad: t('Hakkında') }
         ];
@@ -1029,7 +1027,7 @@
                 };
                 history.scrollRestoration = 'manual';
                 const ilkAyet = hashAyet(), ilkSure = hashSure();
-                const currentPage = ref(ilkSure ? 'surah' : ilkAyet ? 'mealler' : MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : 'home');
+                const currentPage = ref(ilkSure ? 'surah' : ilkAyet ? 'mealler' : MENU.some(m => '#' + m.id === location.hash) ? location.hash.slice(1) : location.hash === '#ortaklar' ? 'destek' : 'home');
                 const menuOpen = ref(false);
                 const mealSureler = ref([]), mealAyetler = ref([]), mealSure = ref(ilkAyet?.s || 1), mealYazar = ref(''), mealSinir = ref(20);
                 const mealHata = ref(''), mealYukleniyor = ref(false);
@@ -1293,7 +1291,7 @@
                 };
                 // Sure okurken açılan sonuç, yine sure sayfasında gösterilir
                 const sonucaGit = (s, a) => {
-                    if (currentPage.value !== 'surah') return ayeteGit(s, a);
+                    if (currentPage.value === 'mealler') return ayeteGit(s, a);
                     kok.value = null; balonKapat(); stopAudio();
                     goToSurah(sureler.value.find(x => x.id === s) || { id: s, name: sureAdi(s) }, a);
                 };
@@ -1309,7 +1307,7 @@
                         return goToSurah(sureler.value.find(x => x.id === sure.s) || { id: sure.s, name: '' }, sure.a);
                     }
                     stopAudio();
-                    currentPage.value = MENU.find(m => '#' + m.id === location.hash)?.id || 'home';
+                    currentPage.value = MENU.find(m => '#' + m.id === location.hash)?.id || (location.hash === '#ortaklar' ? 'destek' : 'home');
                     window.scrollTo(0, 0);
                 });
                 const ayetPaylas = async (a) => {
@@ -1379,12 +1377,13 @@
                     }
                     return s >= 1 && s <= 114 && a >= 1 && a <= AYET_SAYISI[s - 1] ? { s, a } : null;
                 });
+                const ayeteSure = (s, a) => goToSurah(sureler.value.find(x => x.id === s) || { id: s, name: SURE_TR[s] }, a);
                 const anaAra = () => { aramaMetni.value = searchQuery.value.trim(); mealAra(true); };
                 const aramaEnter = () => {
                     if (EN_ON) return;
-                    if (ayetRef.value) return ayeteGit(ayetRef.value.s, ayetRef.value.a);
+                    if (ayetRef.value) return ayeteSure(ayetRef.value.s, ayetRef.value.a);
                     if (filteredSureler.value.length === 1) return goToSurah(filteredSureler.value[0]);
-                    if (!filteredSureler.value.length && searchQuery.value.trim().length >= 3) anaAra();
+                    if (searchQuery.value.trim().length >= 3) anaAra();
                 };
                 const selectedVerseIndex = ref(1);
                 const isLoading = ref(false);
@@ -1567,11 +1566,6 @@
                     e.preventDefault();
                     audioOpen.value = fark < 0;
                 };
-                const HIZLAR = [0.75, 1, 1.25, 1.5];
-                const hiz = ref(HIZLAR.includes(load('aa-hiz', 1)) ? load('aa-hiz', 1) : 1);
-                const tekrar = ref(false);
-                const hizUygula = () => { player.defaultPlaybackRate = hiz.value; player.playbackRate = hiz.value; };
-                const hizDegistir = () => { hiz.value = HIZLAR[(HIZLAR.indexOf(hiz.value) + 1) % HIZLAR.length]; save('aa-hiz', hiz.value); hizUygula(); };
                 let medyaHazir = false;
                 // Kilit ekranı/bildirim çubuğunda ayet adı ve durdur/önceki/sonraki düğmeleri
                 const medyaBilgi = (baslik) => {
@@ -1602,7 +1596,6 @@
                 const play = (url, onEnd, baslik) => {
                     const token = ++playToken;
                     player.src = url;
-                    hizUygula();
                     if (baslik) medyaBilgi(baslik);
                     player.onended = () => { if (token === playToken) onEnd(); };
                     player.play().catch(() => {
@@ -1631,7 +1624,6 @@
                     playingVerseId.value = ayet.id;
                     if (continuous.value) { selectedVerseIndex.value = Number(ayet.verse_number); scrollToVerse(ayet.verse_number); }
                     play(url, () => {
-                        if (tekrar.value) return playVerse(ayet);
                         const next = ayetler.value[ayetler.value.findIndex(a => a.id === ayet.id) + 1];
                         if (continuous.value && next) playVerse(next); else stopAudio();
                     }, etiket(activeSurah.value.id, activeSurah.value.name, ayet.verse_number, true));
@@ -1697,7 +1689,7 @@
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
-                    karsila, karsilaKapat, karsilaSure, aramaOdak, hiz, hizDegistir, tekrar, anaAra, ayetRef, aramaEnter,
+                    karsila, karsilaKapat, karsilaSure, aramaOdak, anaAra, ayetRef, aramaEnter, ayeteSure,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
                     filteredSureler,
