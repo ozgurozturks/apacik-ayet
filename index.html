@@ -357,9 +357,8 @@
                         </div>
                     </div>
                     <div v-if="arapVar ? arapN(searchQuery).length >= 2 : (!EN_ON && (ayetRef || searchQuery.trim().length >= 3))" class="flex flex-wrap gap-2 mb-6 -mt-3">
-                        <button v-if="arapVar" class="chip on" @click="arapAra">“{{ searchQuery.trim() }}” {{ t('Arapça metinde ara') }} ›</button>
                         <button v-if="!arapVar && ayetRef" class="chip on" @click="ayeteSure(ayetRef.s, ayetRef.a)">{{ sureAdi(ayetRef.s) }} {{ ayetRef.s }}:{{ ayetRef.a }} {{ t('ayetine git') }} ›</button>
-                        <button v-if="!arapVar && !ayetRef && searchQuery.trim().length >= 3" class="chip" @click="anaAra">“{{ searchQuery.trim() }}” {{ t('meallerde ara') }} ›</button>
+                        <button v-if="arapVar || !ayetRef" class="chip" :class="{ on: arapVar }" @click="araHepsi">“{{ searchQuery.trim() }}” {{ t('ara') }} ›</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         <div v-for="sure in filteredSureler" :key="sure.id" @click="goToSurah(sure)" class="sure-card">
@@ -415,7 +414,7 @@
                     <p class="text-xs mt-2 opacity-70">{{ t('Bakara 2:262 · Diyanet İşleri') }}</p>
                 </section>
 
-                <section class="bilgi-kart mt-4">
+                <section v-if="(destek.toplanan || 0) > 0 || (destek.destekciSayisi || 0) > 0" class="bilgi-kart mt-4">
                     <div class="flex justify-between items-end mb-2">
                         <p class="!mb-0"><b class="text-2xl text-[var(--accent-gold)]">{{ tl(destek.toplanan || 0) }}</b> {{ t('toplandı') }}</p>
                         <p v-if="destek.hedef" class="!mb-0 text-right">{{ t('Hedef') }} {{ tl(destek.hedef) }}</p>
@@ -440,17 +439,17 @@
                     <p v-if="destek.izinNo" class="!mb-0 text-center text-xs">{{ t('Yardım toplama izin no:') }} {{ destek.izinNo }}</p>
                 </section>
 
-                <section class="bilgi-kart mt-4 text-center">
+                <section v-if="destek.destekciler?.length" class="bilgi-kart mt-4 text-center">
                     <div class="susleme" aria-hidden="true">۞</div>
                     <h2>{{ t('Apaçık Ayet Dostu') }}</h2>
                     <p class="!mb-0">{{ t('Destek verenlere teşekkür ederiz; dileyenin adını burada anarız.') }}</p>
                     <p v-if="destek.destekciler?.length" class="!mb-0 mt-3 font-bold">{{ destek.destekciler.join(' · ') }}</p>
                 </section>
 
-                <h2 class="text-xl font-extrabold mt-10 mb-4 text-center">{{ t('Nasıl hazırlanıyor?') }}</h2>
-                <ol class="space-y-3">
-                    <li v-for="(a, i) in ASAMALAR" :key="a[0]" class="sira-satir"><span class="sira-no">{{ i + 1 }}</span><span><b class="block">{{ t(a[0]) }}</b><span class="block text-sm text-stone-500">{{ t(a[1]) }}</span></span></li>
-                </ol>
+                <section class="mt-8 text-center">
+                    <h2 class="text-base font-extrabold mb-1">{{ t('Nasıl hazırlanıyor?') }}</h2>
+                    <p class="text-sm text-stone-500 !mb-0">{{ t('Metin, kelime ve kök, ses, arayüz ve paylaşım adımları tek tek hazırlanır ve telefonda denenir.') }}</p>
+                </section>
                     </div>
                 </div>
             </main>
@@ -833,12 +832,16 @@
                 <div class="flex justify-between items-center gap-3 mb-3">
                     <div>
                         <p class="font-bold">“{{ arama.q }}”</p>
-                        <p class="text-xs text-stone-500">{{ arama.arapca ? t('Arapça metin') : arama.yazar }}<span v-if="arama.liste"> · {{ arama.liste.length }} {{ t('ayette geçiyor') }}</span></p>
+                        <p class="text-xs text-stone-500">{{ arama.arapca ? t('Arapça metin') : arama.okunus ? 'Okunuş' : arama.yazar }}<span v-if="arama.liste"> · {{ arama.liste.length }} {{ t('ayette geçiyor') }}</span></p>
                     </div>
                     <button class="chip" @click="arama = null" :aria-label="t('Kapat')">✕</button>
                 </div>
+                <div v-if="sekmeli && !arama.arapca" class="flex gap-2 mb-3">
+                    <button :class="['chip', { on: !arama.okunus }]" @click="araSekme('meal')">{{ t('Mealde') }}</button>
+                    <button :class="['chip', { on: arama.okunus }]" @click="araSekme('ok')">{{ t('Okunuşta') }}</button>
+                </div>
                 <p v-if="!arama.liste" class="text-sm text-center py-10">{{ arama.hata || 'Aranıyor…' }}</p>
-                <p v-else-if="!arama.liste.length" class="text-sm text-center py-10">{{ arama.arapca ? t('Sonuç bulunamadı.') : t('Sonuç bulunamadı. Kelimenin kökünü yazmayı deneyin (ör. “sabır” yerine “sabr”).') }}</p>
+                <p v-else-if="!arama.liste.length" class="text-sm text-center py-10">{{ arama.arapca || arama.okunus ? t('Sonuç bulunamadı.') : t('Sonuç bulunamadı. Kelimenin kökünü yazmayı deneyin (ör. “sabır” yerine “sabr”).') }}</p>
                 <template v-else>
                     <div v-if="arama.gruplar && arama.gruplar.length > 1" class="flex flex-wrap gap-2 mb-3">
                         <button v-for="g in arama.gruplar" :key="g.s" class="chip" @click="sonucaGit(g.s, g.a)">{{ sureAdi(g.s) }} · {{ g.n }}</button>
@@ -1277,7 +1280,7 @@
                         if (!aramaDosyalari.has(no)) aramaDosyalari.set(no, await mealJson('ara-' + no));
                         const liste = [];
                         aramaDosyalari.get(no).forEach(([s, a, m]) => { const p = parcala(m, q); if (p) liste.push({ s, a, p }); });
-                        if (arama.value === benim) arama.value.liste = liste;
+                        if (arama.value === benim) { if (!liste.length && !EN_ON) return okunusAra(benim.q); arama.value.liste = liste; }
                     } catch {
                         if (arama.value === benim) arama.value.hata = 'Arama şu an yapılamadı.';
                     }
@@ -1407,6 +1410,40 @@
                     benim.gruplar = [...gr.values()];
                     benim.liste = liste;
                 };
+                // Okunuşta arama ("eyyühel", "muzzemmil"): harf biçimleri ve noktalama yok sayılır, kelime ortasında da bulur
+                const okHarita = (x) => {
+                    let t = '', m = [];
+                    for (let i = 0; i < x.length; i++) {
+                        const c = x[i].toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+                        if (/\p{L}/u.test(c)) { t += c; m.push(i); }
+                    }
+                    return { t, m };
+                };
+                let okVeri = null;
+                const okunusAra = async (metin) => {
+                    const q = okHarita(metin).t;
+                    if (q.length < 3) return showToastMsg(t('En az 3 harf yazın'));
+                    document.activeElement?.blur();
+                    arama.value = { q: metin.trim(), okunus: true, liste: null, sinir: 30 };
+                    const benim = arama.value;
+                    try { okVeri ||= (await mealJson('okunus')).map(([s, a, ok]) => ({ s, a, ok, h: okHarita(ok) })); }
+                    catch { if (arama.value === benim) benim.hata = 'Arama şu an yapılamadı.'; return; }
+                    if (arama.value !== benim) return;
+                    const liste = [], gr = new Map();
+                    for (const v of okVeri) {
+                        const i = v.h.t.indexOf(q);
+                        if (i === -1) continue;
+                        const b = v.h.m[i], son = v.h.m[i + q.length - 1] + 1;
+                        liste.push({ s: v.s, a: v.a, p: [v.ok.slice(0, b), v.ok.slice(b, son), v.ok.slice(son)] });
+                        const g = gr.get(v.s); if (g) g.n++; else gr.set(v.s, { s: v.s, a: v.a, n: 1 });
+                    }
+                    benim.gruplar = [...gr.values()];
+                    benim.liste = liste;
+                };
+                const sekmeli = ref(false);
+                watch(arama, (v) => { if (!v) sekmeli.value = false; });
+                const araHepsi = () => { sekmeli.value = !arapVar.value && !EN_ON; return arapVar.value ? arapAra() : anaAra(); };
+                const araSekme = (k) => { if (k === 'ok') return okunusAra(searchQuery.value); aramaMetni.value = searchQuery.value.trim(); return mealAra(true); };
                 const SURE_TAKMA = { 1: ['Elham', 'Hamd', 'Ümmül Kitab', 'Fatihatül Kitab', 'Sebul Mesani'], 2: ['Sığır'], 3: ['İmran'], 9: ['Tövbe', 'Berae'], 17: ['Beni İsrail'], 18: ['Mağara'], 76: ['Dehr'], 94: ['Elem neşrah'], 112: ['Tevhid', 'İhlas'], 113: ['Muavvizeteyn'], 114: ['Muavvizeteyn'] };
                 const filteredSureler = computed(() => {
                     const q = searchQuery.value;
@@ -1429,11 +1466,11 @@
                 const ayeteSure = (s, a) => goToSurah(sureler.value.find(x => x.id === s) || { id: s, name: SURE_TR[s] }, a);
                 const anaAra = () => { aramaMetni.value = searchQuery.value.trim(); mealAra(true); };
                 const aramaEnter = () => {
-                    if (arapVar.value) return arapAra();
+                    if (arapVar.value) return araHepsi();
                     if (EN_ON) return;
                     if (ayetRef.value) return ayeteSure(ayetRef.value.s, ayetRef.value.a);
                     if (filteredSureler.value.length === 1) return goToSurah(filteredSureler.value[0]);
-                    if (searchQuery.value.trim().length >= 3) anaAra();
+                    if (searchQuery.value.trim().length >= 3) araHepsi();
                 };
                 const selectedVerseIndex = ref(1);
                 const isLoading = ref(false);
@@ -1744,7 +1781,7 @@
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
-                    karsila, karsilaKapat, karsilaSure, aramaOdak, anaAra, arapVar, arapN, arapAra, dilMenu, dilSec, ayetRef, aramaEnter, ayeteSure,
+                    karsila, karsilaKapat, karsilaSure, aramaOdak, anaAra, okunusAra, araHepsi, araSekme, sekmeli, arapVar, arapN, arapAra, dilMenu, dilSec, ayetRef, aramaEnter, ayeteSure,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
                     filteredSureler,
