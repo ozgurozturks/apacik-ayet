@@ -48,11 +48,11 @@
         .ozet-sade { list-style: none; }
         .ozet-sade::-webkit-details-marker { display: none; }
         @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-        .gun-kart, .sure-card, .isik-kart, .bilgi-kart, .sira-satir, .chip, .tutar, .destek-dugme, .bayrak-ana, .ortak-satir, .ortak-kart, .sayfa-btn, .btn-nav, .dugme-isik, .dil-menu button, .ortak-etiket { position: relative; }
-        .gun-kart::before, .sure-card:hover::before, .isik-kart:hover::before, .bilgi-kart:hover::before, .sira-satir:hover::before, .chip:hover::before, .tutar:hover::before, .destek-dugme:hover::before, .bayrak-ana:hover::before, .ortak-satir:hover::before, .ortak-kart:hover::before, .sayfa-btn:hover::before, .btn-nav:hover::before, .dugme-isik:hover::before, .dil-menu button:hover::before, .ortak-etiket:hover::before { content: ''; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, color-mix(in srgb, var(--accent-gold) 35%, transparent) 290deg, var(--accent-gold) 340deg, transparent 360deg); animation: gun-don 7s linear infinite; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-        .sure-card:hover::before, .isik-kart:hover::before, .bilgi-kart:hover::before, .sira-satir:hover::before, .chip:hover::before, .tutar:hover::before, .destek-dugme:hover::before, .bayrak-ana:hover::before, .ortak-satir:hover::before, .ortak-kart:hover::before, .sayfa-btn:hover::before, .btn-nav:hover::before, .dugme-isik:hover::before, .dil-menu button:hover::before, .ortak-etiket:hover::before { padding: 1px; opacity: .6; animation-duration: 5s; }
+        .gun-kart, .sure-card, .isik-kart, .bilgi-kart, .sira-satir, .chip, .tutar, .destek-dugme, .ortak-satir, .ortak-kart { position: relative; }
+        .gun-kart::before, .sure-card:hover::before, .isik-kart:hover::before, .bilgi-kart:hover::before, .sira-satir:hover::before, .chip:hover::before, .tutar:hover::before, .destek-dugme:hover::before, .ortak-satir:hover::before, .ortak-kart:hover::before { content: ''; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, color-mix(in srgb, var(--accent-gold) 35%, transparent) 290deg, var(--accent-gold) 340deg, transparent 360deg); animation: gun-don 7s linear infinite; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+        .sure-card:hover::before, .isik-kart:hover::before, .bilgi-kart:hover::before, .sira-satir:hover::before, .chip:hover::before, .tutar:hover::before, .destek-dugme:hover::before, .ortak-satir:hover::before, .ortak-kart:hover::before { padding: 1px; opacity: .6; animation-duration: 5s; }
         @keyframes gun-don { to { --ang: 360deg; } }
-        @media (prefers-reduced-motion: reduce) { .gun-kart::before, .sure-card:hover::before, .isik-kart:hover::before, .bilgi-kart:hover::before, .sira-satir:hover::before, .chip:hover::before, .tutar:hover::before, .destek-dugme:hover::before, .bayrak-ana:hover::before, .ortak-satir:hover::before, .ortak-kart:hover::before, .sayfa-btn:hover::before, .btn-nav:hover::before, .dugme-isik:hover::before, .dil-menu button:hover::before, .ortak-etiket:hover::before { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .gun-kart::before, .sure-card:hover::before, .isik-kart:hover::before, .bilgi-kart:hover::before, .sira-satir:hover::before, .chip:hover::before, .tutar:hover::before, .destek-dugme:hover::before, .ortak-satir:hover::before, .ortak-kart:hover::before { animation: none; } }
         .kelime-balon.alt { transform: translate(-50%, 0); }
         * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent-gold) 55%, transparent) transparent; }
         ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -84,18 +84,18 @@
         .bilgi-kart a.chip { display: inline-block; }
         .susleme { color: var(--accent-gold); font-size: 22px; margin-bottom: 8px; text-align: center; }
         .ortak-kart { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 22px; }
-        .ortak-kart:hover { border-color: var(--accent-gold); }
-        .ortak-satir { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; }
-        .ortak-satir:hover { border-color: var(--accent-gold); }
-        .ortak-sira { width: 22px; text-align: center; font-size: 12px; font-weight: 800; color: var(--accent-gold); flex-shrink: 0; }
-        .ortak-mini { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #0b0907; box-shadow: 0 0 0 1px var(--accent-gold); flex-shrink: 0; }
+        
+        .ortak-satir { display: flex; align-items: center; gap: 9px; padding: 10px 12px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; }
+        
+        .ortak-sira { width: 14px; text-align: center; font-size: 12px; font-weight: 800; color: var(--accent-gold); flex-shrink: 0; }
+        .ortak-mini { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #0b0907; box-shadow: 0 0 0 1px var(--accent-gold); flex-shrink: 0; }
         .ortak-mini img { width: 100%; height: 100%; object-fit: contain; padding: 7px; }
-        .ortak-etiket { padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; }
-        .ortak-etiket.dst { background: var(--text-main); color: var(--bg-main); }
-        .ortak-etiket.isb { background: var(--accent-gold); color: var(--bg-main); }
+        .ortak-etiket { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; background: transparent; border: 1px solid currentColor; }
+        .ortak-etiket.dst { color: var(--text-main); }
+        .ortak-etiket.isb { color: var(--accent-gold); }
         .odeme-uyari { display: block; padding: 10px 14px; border-radius: 12px; font-size: 14px !important; font-weight: 800; line-height: 1.35; color: #b3261e !important; background: rgba(198, 40, 40, .08); border: 1px solid rgba(198, 40, 40, .3); }
         [data-theme="dark"] .odeme-uyari, :root:not([data-theme="light"]) .odeme-uyari { color: #ff8a80 !important; background: rgba(255, 107, 94, .1); border-color: rgba(255, 107, 94, .35); }
-        .ortak-tutar { flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: var(--accent-gold); background: color-mix(in srgb, var(--accent-gold) 14%, transparent); }
+        .ortak-tutar { flex-shrink: 0; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; color: var(--accent-gold); background: transparent; border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, transparent); }
         .ortak-logo { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 14px; border-radius: 50%; overflow: hidden; background: #0b0907; box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 4px var(--accent-gold); }
         .ortak-logo img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
         .destek-kapak { text-align: center; border-radius: 24px; padding: 32px 22px; color: #f7efe0; background: linear-gradient(160deg, #3a2a18, #14100a); }
@@ -438,7 +438,7 @@
                             <span class="ortak-sira">{{ i + 1 }}</span>
                             <span class="ortak-mini"><img :src="o.logo" :alt="o.ad + ' logosu'" referrerpolicy="no-referrer" onerror="this.style.display='none'"></span>
                             <span class="min-w-0 flex-1"><b class="block text-sm font-extrabold truncate">{{ o.ad }}</b><span class="block text-xs text-[var(--accent-gold)] truncate">{{ o.adres.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }}</span></span>
-                            <span class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="flex items-center gap-1.5 shrink-0">
                                 <span class="ortak-etiket" :class="o.tur === 'isbirligi' ? 'isb' : 'dst'">{{ o.tur === 'isbirligi' ? t('İş birliği') : t('Destek') }}</span>
                                 <span v-if="o.destek" class="ortak-tutar">{{ EN_ON ? '$' + o.destek : o.destek + '$' }}</span>
                             </span>
@@ -579,7 +579,7 @@
 
     <!-- Üst 2 kart: değişmedi -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)]">
             <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="1.5"/></svg>
             </div>
@@ -589,7 +589,7 @@
             </p>
         </div>
 
-        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)]">
             <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" stroke-width="1.5"/></svg>
             </div>
@@ -602,7 +602,7 @@
 
     <!-- YENİ: Meal ve Sesli Dinleme kartları -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)]">
             <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
@@ -612,7 +612,7 @@
             </p>
         </div>
 
-        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)] hover:border-[var(--accent-gold)] transition-colors duration-500">
+        <div class="isik-kart p-8 bg-[var(--card-bg)] rounded-3xl border border-[var(--border-color)]">
             <div class="w-12 h-12 bg-[var(--accent-gold)]/10 rounded-2xl flex items-center justify-center mb-6 text-[var(--accent-gold)]">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
