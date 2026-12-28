@@ -1487,7 +1487,12 @@
                     const metin = q.trim(), ar = /[\u0600-\u06FF]/.test(metin);
                     const uygun = ar ? arapN(metin).length >= 2 : (!EN_ON && metin.length >= 3 && !ayetRef.value && !filteredSureler.value.length);
                     if (!uygun) { if (sekmeli.value) arama.value = null; return; }
-                    canliZaman = setTimeout(() => { sekmeli.value = true; ar ? arapAra() : anaAra(); }, 450);
+                    canliZaman = setTimeout(() => {
+                        const ilk = !arama.value;
+                        sekmeli.value = true; ar ? arapAra() : anaAra();
+                        // Sonuçlar ilk kez açılırken arama kutusunu ekranın üstüne al; klavye açık kalır, sonuçlar hemen altında görünür
+                        if (ilk) setTimeout(() => { const i = document.getElementById('ana-arama'); if (i) window.scrollTo({ top: i.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); }, 200);
+                    }, 450);
                 });
                 const araSekme = (k) => { if (k === 'ok') return okunusAra(searchQuery.value); aramaMetni.value = searchQuery.value.trim(); return mealAra(true); };
                 const SURE_TAKMA = { 1: ['Elham', 'Hamd', 'Ümmül Kitab', 'Fatihatül Kitab', 'Sebul Mesani'], 2: ['Sığır'], 3: ['İmran'], 9: ['Tövbe', 'Berae'], 17: ['Beni İsrail'], 18: ['Mağara'], 76: ['Dehr'], 94: ['Elem neşrah'], 112: ['Tevhid', 'İhlas'], 113: ['Muavvizeteyn'], 114: ['Muavvizeteyn'] };
@@ -1824,7 +1829,7 @@
                 const dilSec = (d) => { dilMenu.value = false; if (d !== DIL) dilDegistir(); };
                 document.addEventListener('click', () => { dilMenu.value = false; });
                 // Pencere açıkken arka sayfa kaymasın
-                watch(() => !!(arama.value || imageAyet.value), (acik) => document.documentElement.classList.toggle('kilit', acik));
+                watch(() => !!((arama.value && !sekmeli.value) || imageAyet.value), (acik) => document.documentElement.classList.toggle('kilit', acik));
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
