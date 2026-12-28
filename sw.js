@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apacik-ayet-v32';
+const CACHE_NAME = 'apacik-ayet-v33';
 const assets = ['./index.html', './manifest.json', './icon.png', './logo.png', './ortaklar.json', './destek.json', './vue.js', './stil.css', './sayfalar.json', './en.js'];
 
 self.addEventListener('install', (e) => {

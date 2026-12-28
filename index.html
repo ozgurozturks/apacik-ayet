@@ -295,6 +295,17 @@
 
         <div class="flex-grow">
             <main v-if="currentPage === 'home'" class="container-custom pb-20">
+                <section v-if="karsila && !sonOkunan && !kayitlar.length" class="bilgi-kart text-center max-w-2xl mx-auto mt-10 relative">
+                    <button class="action-icon-btn" style="position:absolute;top:10px;right:10px" @click="karsilaKapat" :aria-label="t('Kapat')">✕</button>
+                    <h2 class="text-xl">{{ t("Apaçık Ayet'e hoş geldin") }}</h2>
+                    <p>{{ t('Arapça kelimenin üzerine gel veya dokun, anlamını gör. Her sureyi sesli dinleyebilirsin.') }}</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button class="chip on" @click="karsilaSure">{{ t("Fatiha'dan başla") }}</button>
+                        <button class="chip" @click="karsilaKapat(); goPage('mealler')">{{ t('Mealleri keşfet') }}</button>
+                        <button class="chip" @click="aramaOdak">{{ t(EN_ON ? 'Sure ara' : 'Sure ve ayet ara') }}</button>
+                    </div>
+                </section>
+
                 <div v-if="gununAyeti" class="gun-kart bg-[var(--card-bg)] p-8 rounded-3xl text-center mt-10 max-w-2xl mx-auto border border-[var(--border-color)]">
                     <div class="text-[10px] text-stone-500 font-bold uppercase mb-3 tracking-widest">{{ t('Günün Ayeti') }}</div>
                     <p class="text-lg italic mb-3">"{{ gununAyeti.text_turkish }}"</p>
@@ -330,8 +341,12 @@
                                 <button @click="setSort('revelation')" :class="['px-3 py-2 rounded-lg text-[10px] font-bold transition', sortMode === 'revelation' ? 'bg-[var(--accent-gold)] text-[var(--bg-main)]' : 'text-stone-500']">{{ t('Nuzul') }}</button>
                                 <button @click="setSort('general')" :class="['px-3 py-2 rounded-lg text-[10px] font-bold transition', sortMode === 'general' ? 'bg-[var(--accent-gold)] text-[var(--bg-main)]' : 'text-stone-500']">{{ t('Genel') }}</button>
                             </div>
-                            <input v-model="searchQuery" type="text" :placeholder="t('Sure ara...')" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-sm outline-none flex-1 min-w-0 md:flex-none md:w-56 focus:border-[var(--accent-gold)]">
+                            <input id="ana-arama" v-model="searchQuery" @keyup.enter="aramaEnter" type="text" enterkeyhint="search" :placeholder="t(EN_ON ? 'Sure ara...' : 'Sure, ayet (2:255) veya kelime ara...')" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-sm outline-none flex-1 min-w-0 md:flex-none md:w-56 focus:border-[var(--accent-gold)]">
                         </div>
+                    </div>
+                    <div v-if="!EN_ON && (ayetRef || searchQuery.trim().length >= 3)" class="flex flex-wrap gap-2 mb-6 -mt-3">
+                        <button v-if="ayetRef" class="chip on" @click="ayeteGit(ayetRef.s, ayetRef.a)">{{ sureAdi(ayetRef.s) }} {{ ayetRef.s }}:{{ ayetRef.a }} {{ t('ayetine git') }} ›</button>
+                        <button v-if="!ayetRef && searchQuery.trim().length >= 3" class="chip" @click="anaAra">“{{ searchQuery.trim() }}” {{ t('meallerde ara') }} ›</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         <div v-for="sure in filteredSureler" :key="sure.id" @click="goToSurah(sure)" class="sure-card">
@@ -752,6 +767,8 @@
     <div class="ayar-satiri">
         <button class="anahtar" role="switch" :aria-checked="mealAcik" @click="mealDegistir">{{ t('Meal yazısı') }}<i></i></button>
         <button v-if="!EN_ON" class="anahtar" role="switch" :aria-checked="kelimeAcik" @click="kelimeDegistir">{{ t('Kelime anlamı') }}<i></i></button>
+        <button class="anahtar" role="switch" :aria-checked="tekrar" @click="tekrar = !tekrar">{{ t('Ayeti tekrarla') }}<i></i></button>
+        <button class="anahtar" style="border:1px solid var(--border-color);border-radius:10px" @click="hizDegistir" :aria-label="t('Dinleme hızı')">{{ t('Hız') }}: {{ hiz }}×</button>
     </div>
     </div></div>
     <div class="flex items-center justify-between gap-2">
@@ -1246,8 +1263,8 @@
                     p.push(metin.slice(son));
                     return p;
                 };
-                const mealAra = async () => {
-                    const q = sade(aramaMetni.value.trim()), yazar = mealYazar.value;
+                const mealAra = async (varsayilan) => {
+                    const q = sade(aramaMetni.value.trim()), yazar = mealYazar.value || (varsayilan === true ? 'Diyanet İşleri' : '');
                     if (!yazar) return showToastMsg(t('Önce üstten bir meal seçin'));
                     if (q.length < 3) return showToastMsg(t('En az 3 harf yazın'));
                     document.activeElement?.blur();
@@ -1349,6 +1366,26 @@
                 const surahInfo = ref(null);
                 const activeSurah = ref(null);
                 const searchQuery = ref('');
+                const filteredSureler = computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)) || harfsiz(SURE_TR[s.id] || '').includes(harfsiz(searchQuery.value)) || (EN_ON && harfsiz(enAd(s.id)).includes(harfsiz(searchQuery.value)))));
+                // "2:255", "2 255" veya "bakara 255" yazılırsa o ayete götürür
+                const ayetRef = computed(() => {
+                    const q = searchQuery.value.trim();
+                    let s = 0, a = 0, m;
+                    if ((m = q.match(/^(\d{1,3})\s*[:.\/\s-]\s*(\d{1,3})$/))) { s = +m[1]; a = +m[2]; }
+                    else if ((m = q.match(/^(\D{3,}?)\s*[:.\/\s-]?\s*(\d{1,3})$/))) {
+                        const k = harfsiz(m[1]), tam = SURE_TR.findIndex((n, i) => i && harfsiz(n) === k);
+                        const bas = tam > 0 ? [tam] : SURE_TR.map((n, i) => i && harfsiz(n).startsWith(k) ? i : 0).filter(Boolean);
+                        if (bas.length === 1) { s = bas[0]; a = +m[2]; }
+                    }
+                    return s >= 1 && s <= 114 && a >= 1 && a <= AYET_SAYISI[s - 1] ? { s, a } : null;
+                });
+                const anaAra = () => { aramaMetni.value = searchQuery.value.trim(); mealAra(true); };
+                const aramaEnter = () => {
+                    if (EN_ON) return;
+                    if (ayetRef.value) return ayeteGit(ayetRef.value.s, ayetRef.value.a);
+                    if (filteredSureler.value.length === 1) return goToSurah(filteredSureler.value[0]);
+                    if (!filteredSureler.value.length && searchQuery.value.trim().length >= 3) anaAra();
+                };
                 const selectedVerseIndex = ref(1);
                 const isLoading = ref(false);
                 const isDark = ref(false);
@@ -1364,6 +1401,11 @@
 
                 const sonOkunan = ref(load('aa-son', null));
                 const kayitlar = ref(load('aa-kayit', []));
+                // İlk kez gelen ziyaretçiye (ör. Instagram'dan) kısa tanıtım; kapatılınca ya da okumaya başlayınca bir daha çıkmaz
+                const karsila = ref(!load('aa-karsila', false) && !sonOkunan.value && !kayitlar.value.length);
+                const karsilaKapat = () => { karsila.value = false; save('aa-karsila', true); };
+                const karsilaSure = () => { karsilaKapat(); goToSurah({ id: 1, name: 'Fatiha' }); };
+                const aramaOdak = () => { karsilaKapat(); const el = document.getElementById('ana-arama'); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el.focus(), 450); };
                 const isSaved = (ayet) => kayitlar.value.some(k => k.id === activeSurah.value.id && k.verse == ayet.verse_number);
                 const removeSaved = (item) => {
                     kayitlar.value = kayitlar.value.filter(k => !(k.id === item.id && k.verse == item.verse));
@@ -1525,6 +1567,25 @@
                     e.preventDefault();
                     audioOpen.value = fark < 0;
                 };
+                const HIZLAR = [0.75, 1, 1.25, 1.5];
+                const hiz = ref(HIZLAR.includes(load('aa-hiz', 1)) ? load('aa-hiz', 1) : 1);
+                const tekrar = ref(false);
+                const hizUygula = () => { player.defaultPlaybackRate = hiz.value; player.playbackRate = hiz.value; };
+                const hizDegistir = () => { hiz.value = HIZLAR[(HIZLAR.indexOf(hiz.value) + 1) % HIZLAR.length]; save('aa-hiz', hiz.value); hizUygula(); };
+                let medyaHazir = false;
+                // Kilit ekranı/bildirim çubuğunda ayet adı ve durdur/önceki/sonraki düğmeleri
+                const medyaBilgi = (baslik) => {
+                    if (!('mediaSession' in navigator)) return;
+                    try {
+                        navigator.mediaSession.metadata = new MediaMetadata({ title: baslik, artist: 'Apaçık Ayet', artwork: [{ src: 'logo.png', sizes: '256x256', type: 'image/png' }] });
+                        if (medyaHazir) return;
+                        medyaHazir = true;
+                        const git = (d) => { const i = ayetler.value.findIndex(a => a.id === playingVerseId.value); const h = ayetler.value[i + d]; if (i >= 0 && h) playVerse(h); };
+                        navigator.mediaSession.setActionHandler('pause', () => stopAudio());
+                        navigator.mediaSession.setActionHandler('nexttrack', () => git(1));
+                        navigator.mediaSession.setActionHandler('previoustrack', () => git(-1));
+                    } catch {}
+                };
                 let playToken = 0;
                 let mealKalan = null;
 
@@ -1538,9 +1599,11 @@
                     playingSurahId.value = null;
                 };
 
-                const play = (url, onEnd) => {
+                const play = (url, onEnd, baslik) => {
                     const token = ++playToken;
                     player.src = url;
+                    hizUygula();
+                    if (baslik) medyaBilgi(baslik);
                     player.onended = () => { if (token === playToken) onEnd(); };
                     player.play().catch(() => {
                         if (token !== playToken) return;
@@ -1557,7 +1620,7 @@
                     stopAudio();
                     playingSurahId.value = id;
                     const sn = mealKalan?.id === id ? mealKalan.sn : 0;
-                    play(`https://audio.acikkuran.com/tr/${id}.mp3`, () => { playingSurahId.value = null; mealKalan = null; stopAudio(); });
+                    play(`https://audio.acikkuran.com/tr/${id}.mp3`, () => { playingSurahId.value = null; mealKalan = null; stopAudio(); }, sureBaslik(id, activeSurah.value.name));
                     if (sn) player.addEventListener('loadedmetadata', () => { if (playingSurahId.value === id) player.currentTime = sn; }, { once: true });
                 };
 
@@ -1568,9 +1631,10 @@
                     playingVerseId.value = ayet.id;
                     if (continuous.value) { selectedVerseIndex.value = Number(ayet.verse_number); scrollToVerse(ayet.verse_number); }
                     play(url, () => {
+                        if (tekrar.value) return playVerse(ayet);
                         const next = ayetler.value[ayetler.value.findIndex(a => a.id === ayet.id) + 1];
                         if (continuous.value && next) playVerse(next); else stopAudio();
-                    });
+                    }, etiket(activeSurah.value.id, activeSurah.value.name, ayet.verse_number, true));
                 };
 
                 const toggleVerseAudio = (ayet) => {
@@ -1633,9 +1697,10 @@
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
+                    karsila, karsilaKapat, karsilaSure, aramaOdak, hiz, hizDegistir, tekrar, anaAra, ayetRef, aramaEnter,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
-                    filteredSureler: computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)) || harfsiz(SURE_TR[s.id] || '').includes(harfsiz(searchQuery.value)) || (EN_ON && harfsiz(enAd(s.id)).includes(harfsiz(searchQuery.value))))), 
+                    filteredSureler,
                     setSort: (m) => { sortMode.value = m; fetchSureler(m); }, 
                     goToSurah: (s) => goToSurah(s), goHome,
                     scrollToSelected: () => {

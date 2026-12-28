@@ -179,5 +179,15 @@ window.EN={
 "Kart bilgileriniz ödeme kuruluşunun güvenli sayfasında alınır.": "Your card details are collected on the payment provider's secure page.",
 "Ödeme sistemi henüz açık değil, yakında.": "The payment system is not open yet; coming soon."
 ,
-"Çerezsiz ve anonim ziyaret sayımı": "Cookie-free, anonymous visit counting"
+"Çerezsiz ve anonim ziyaret sayımı": "Cookie-free, anonymous visit counting",
+"Sure, ayet (2:255) veya kelime ara...": "Search surah...",
+"Apaçık Ayet'e hoş geldin": "Welcome to Apaçık Ayet",
+"Arapça kelimenin üzerine gel veya dokun, anlamını gör. Her sureyi sesli dinleyebilirsin.": "Hover over or tap any Arabic word to see its meaning. You can listen to every surah aloud.",
+"Fatiha'dan başla": "Start with Al-Fatiha",
+"Mealleri keşfet": "Explore translations",
+"Sure ve ayet ara": "Search surahs and verses",
+"Sure ara": "Search surahs",
+"Ayeti tekrarla": "Repeat verse",
+"Hız": "Speed",
+"Dinleme hızı": "Playback speed"
 };
