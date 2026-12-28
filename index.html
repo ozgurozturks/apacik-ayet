@@ -1474,7 +1474,12 @@
                 watch(arama, (v) => { if (!v) sekmeli.value = false; });
                 const aramaTemizle = () => { arama.value = null; };
                 const araHepsi = () => { sekmeli.value = true; return (arapVar.value ? arapAra() : anaAra()); };
-                const araKaydir = () => nextTick(() => setTimeout(() => document.getElementById('arama-sonuc')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120));
+                const araKaydir = () => {
+                    // Önce klavyeyi kapat (telefonda yerleşim değişir), sonra sonuç bölümüne kaydır
+                    document.activeElement?.blur();
+                    const git = () => { const e = document.getElementById('arama-sonuc'); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 80, behavior: 'auto' }); };
+                    nextTick(() => { setTimeout(git, 150); setTimeout(git, 500); });
+                };
                 // Yazarken sonuçlar kendiliğinden gelir (Enter gerekmez)
                 let canliZaman = 0;
                 watch(searchQuery, (q) => {
