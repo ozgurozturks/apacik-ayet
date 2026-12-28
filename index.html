@@ -85,6 +85,17 @@
         .susleme { color: var(--accent-gold); font-size: 22px; margin-bottom: 8px; text-align: center; }
         .ortak-kart { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 22px; }
         
+        .sponsor-kart { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--border-color); background: var(--card-bg); margin-bottom: 40px; }
+        .sponsor-ust { position: relative; min-height: 400px; padding: 34px 28px; display: flex; flex-direction: column; justify-content: center; background: #0b1a16 url('sponsor.jpg') 78% 80% / cover no-repeat; color: #fff; }
+        .sponsor-ust::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,20,17,.82) 0%, rgba(8,20,17,.6) 45%, rgba(8,20,17,0) 75%); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 72%); mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 72%); }
+        .sponsor-ust > * { position: relative; max-width: 440px; }
+        .sponsor-hadis { margin-top: 22px; font-size: 13px; line-height: 1.5; opacity: .8; font-style: italic; }
+        .sponsor-hadis span { font-style: normal; opacity: .75; white-space: nowrap; }
+        .sponsor-etiket { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--accent-gold); margin-bottom: 12px; }
+        .sponsor-baslik { font-size: 30px; line-height: 1.12; font-weight: 800; }
+        .sponsor-baslik span { display: block; color: var(--accent-gold); }
+        .sponsor-alt { margin-top: 14px; font-size: 14px; opacity: .9; }
+        @media (max-width: 640px) { .sponsor-ust { min-height: 0; justify-content: flex-start; padding-top: 318px; background-size: auto 420px; background-position: 84% 0; } .sponsor-ust::before { background: linear-gradient(180deg, rgba(8,20,17,0) 0%, rgba(8,20,17,.7) 100%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 36%, #000 52%); mask-image: linear-gradient(180deg, transparent 0%, transparent 36%, #000 52%); } .sponsor-baslik { font-size: 26px; } }
         .ortak-satir { display: flex; align-items: center; gap: 9px; padding: 10px 12px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; }
         
         .ortak-sira { width: 14px; text-align: center; font-size: 12px; font-weight: 800; color: var(--accent-gold); flex-shrink: 0; }
@@ -425,6 +436,15 @@
 
             <main v-if="currentPage === 'destek'" class="container-custom py-10 max-w-6xl mx-auto">
                 <button @click="goHome" class="mb-8 text-stone-500 text-xs font-bold uppercase tracking-widest">{{ t('← Ana sayfa') }}</button>
+                <section class="sponsor-kart">
+                    <div class="sponsor-ust">
+                        <div class="sponsor-etiket">{{ t('APAÇIK AYET İŞ ORTAKLARI') }}</div>
+                        <h3 class="sponsor-baslik">{{ t('Apaçık Ayet\'in yeni içeriklerine destek olun.') }}<span>{{ t('Bir gönderimize sponsor olun.') }}</span></h3>
+                        <p class="sponsor-alt">{{ t('Logonuz sayfada ve paylaşımlarımızda yer alır.') }}</p>
+                        <a href="https://ig.me/m/apacikayet" target="_blank" rel="noopener" class="chip mt-5 self-start !text-white !border-white/40">{{ t('Instagram\'dan yaz') }}</a>
+                        <p class="sponsor-hadis">{{ t('İnsan ölünce amel defteri kapanır; ancak sadaka-i cariye, faydalanılan ilim ve hayırlı evlat duası devam eder.') }} <span>Sahih Muslim 1631</span></p>
+                    </div>
+                </section>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
                     <div class="md:sticky md:top-24">
 <div class="text-center mb-8">

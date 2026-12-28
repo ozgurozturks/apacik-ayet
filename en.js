@@ -1,4 +1,9 @@
 window.EN={
+  "İnsan ölünce amel defteri kapanır; ancak sadaka-i cariye, faydalanılan ilim ve hayırlı evlat duası devam eder.": "When a person dies, their deeds end, except for ongoing charity, beneficial knowledge, and a righteous child who prays for them.",
+  "APAÇIK AYET İŞ ORTAKLARI": "APAÇIK AYET BUSINESS PARTNERS",
+  "Apaçık Ayet'in yeni içeriklerine destek olun.": "Support Apaçık Ayet's new content.",
+  "Bir gönderimize sponsor olun.": "Sponsor one of our posts.",
+  "Logonuz sayfada ve paylaşımlarımızda yer alır.": "Your logo appears on our site and in our posts.",
 "Menü": "Menu",
 "Açık veya koyu tema": "Toggle light or dark theme",
 "Günün Ayeti": "Verse of the Day",
