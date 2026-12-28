@@ -30,6 +30,10 @@
 	<meta name="theme-color" content="#f6efe0">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://apacikkuran.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <script src="en.js"></script>
     <script src="vue.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri&family=Caveat:wght@600;700&family=MonteCarlo&display=swap" rel="stylesheet">
@@ -981,6 +985,11 @@
             x.font = '700 58px Caveat'; x.fillText('@apacikayet', W / 2, bottom + (kaynak ? 155 : 140));
             return c;
         }
+        // Sure başına ayet sayısı; ses adresi (Mişari Alafasy) sıra numarasıyla üretilir
+        const AYET_SAYISI = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+        const AYET_BASI = AYET_SAYISI.map((_, i) => AYET_SAYISI.slice(0, i).reduce((t, n) => t + n, 0));
+        // Sure adları Türkçe harflerle (API adları harfsiz geliyor)
+        const SURE_TR = ['',"Fatiha","Bakara","Ali İmran","Nisa","Maide","En'am","A'raf","Enfal","Tevbe","Yunus","Hud","Yusuf","Ra'd","İbrahim","Hicr","Nahl","İsra","Kehf","Meryem","Taha","Enbiya","Hac","Mü'minun","Nur","Furkan","Şuara","Neml","Kasas","Ankebut","Rum","Lokman","Secde","Ahzab","Sebe'","Fatır","Yasin","Saffat","Sad","Zümer","Mü'min","Fussilet","Şura","Zuhruf","Duhan","Casiye","Ahkaf","Muhammed","Fetih","Hucurat","Kaf","Zariyat","Tur","Necm","Kamer","Rahman","Vakıa","Hadid","Mücadele","Haşr","Mümtehine","Saff","Cuma","Münafikun","Tegabun","Talak","Tahrim","Mülk","Kalem","Hakka","Mearic","Nuh","Cin","Müzzemmil","Müddessir","Kıyame","İnsan","Mürselat","Nebe'","Naziat","Abese","Tekvir","İnfitar","Mutaffifin","İnşikak","Buruc","Tarık","A'la","Gaşiye","Fecr","Beled","Şems","Leyl","Duha","İnşirah","Tin","Alak","Kadir","Beyyine","Zilzal","Adiyat","Karia","Tekasür","Asr","Hümeze","Fil","Kureyş","Maun","Kevser","Kafirun","Nasr","Tebbet","İhlas","Felak","Nas"];
         // Sure aramasında Türkçe harf, boşluk ve kesme işareti şart olmasın
         const harfsiz = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]/gu, '');
 
@@ -1162,11 +1171,11 @@
                 const enAd = (id) => enVeri.value?.s?.[id - 1]?.[0] || '';
                 const enMeal = (id, no) => enVeri.value?.v?.[id - 1]?.[no - 1]?.[0] || '';
                 const enOkunus = (id, no) => enVeri.value?.v?.[id - 1]?.[no - 1]?.[1] || '';
-                const sn = (id, tr) => (EN_ON && enAd(id)) || tr || (mealSureler.value.find(s => s.id === id)?.ad || '');
+                const sn = (id, tr) => (EN_ON && enAd(id)) || SURE_TR[id] || tr || (mealSureler.value.find(s => s.id === id)?.ad || '');
                 const sureBaslik = (id, tr) => EN_ON && enAd(id) ? enAd(id) : sn(id, tr) + ' Suresi';
                 const sureAnlami = (id, tr) => EN_ON ? (enVeri.value?.s?.[id - 1]?.[1] || '') : tr;
                 const ayetNo = (n) => EN_ON ? 'Verse ' + n : n + '. Ayet';
-                const etiket = (id, tr, no, sure) => EN_ON && enAd(id) ? enAd(id) + ' ' + id + ':' + no : (tr || sn(id, '')) + (sure ? ' Suresi' : '') + ', ' + no + '. Ayet';
+                const etiket = (id, tr, no, sure) => EN_ON && enAd(id) ? enAd(id) + ' ' + id + ':' + no : (SURE_TR[id] || tr || sn(id, '')) + (sure ? ' Suresi' : '') + ', ' + no + '. Ayet';
                 const kayitMetni = (k) => (EN_ON && enMeal(k.id, k.verse)) || temiz(k.text);
                 const hedefAyet = ref(ilkAyet?.a || 0);
                 const mealNo = ref(ilkAyet?.a || 1);
@@ -1255,7 +1264,7 @@
                         if (arama.value === benim) arama.value.hata = 'Arama şu an yapılamadı.';
                     }
                 };
-                const sureAdi = (no) => (EN_ON && enAd(no)) || mealSureler.value.find(s => s.id === no)?.ad || '';
+                const sureAdi = (no) => (EN_ON && enAd(no)) || SURE_TR[no] || mealSureler.value.find(s => s.id === no)?.ad || '';
                 const ayeteGit = async (s, a) => {
                     kok.value = null; arama.value = null; balonKapat(); stopAudio();
                     adres(`#ayet/${s}/${a}`, currentPage.value !== 'mealler');
@@ -1353,13 +1362,6 @@
                 const playingVerseId = ref(null);
                 const playingSurahId = ref(null);
 
-                // -------------------------------------------------------------------
-                // DÜZELTİLEN #1: Ses URL'leri için JSON lookup tablosu
-                // quran_audio.json dosyası ayet_id → url eşlemesini tutar.
-                // Örn: { "1:1": "https://...1.mp3", "1:2": "https://...2.mp3", ... }
-                // -------------------------------------------------------------------
-                const audioIndex = ref({});
-
                 const sonOkunan = ref(load('aa-son', null));
                 const kayitlar = ref(load('aa-kayit', []));
                 const isSaved = (ayet) => kayitlar.value.some(k => k.id === activeSurah.value.id && k.verse == ayet.verse_number);
@@ -1417,22 +1419,10 @@
                     });
                 };
 
-                const loadAudioIndex = async () => {
-                    try {
-                        const res = await fetch('quran_audio.json');
-                        const data = await res.json();
-                        // Diziyi { "sure:ayet" : url } şeklinde bir nesneye dönüştür
-                        const map = {};
-                        data.forEach(item => { map[item.ayet_id] = item.url; });
-                        audioIndex.value = map;
-                    } catch (e) {
-                        console.error('quran_audio.json yüklenemedi:', e);
-                    }
-                };
-
                 const getVerseAudioUrl = (surahId, verseNumber) => {
-                    const key = `${surahId}:${verseNumber}`;
-                    return audioIndex.value[key] || null;
+                    const sure = +surahId, ayet = +verseNumber;
+                    if (!(sure >= 1 && sure <= 114) || !(ayet >= 1 && ayet <= AYET_SAYISI[sure - 1])) return null;
+                    return `https://cdn.islamic.network/quran/audio/128/ar.alafasy-2/${AYET_BASI[sure - 1] + ayet}.mp3`;
                 };
                 // -------------------------------------------------------------------
 
@@ -1636,7 +1626,6 @@
                         gununAyeti.value = { ...d, text_turkish: (EN_ON && enMeal(Number(d.surah_id), Number(d.verse_number))) || temiz(d.text_turkish) };
                     }).catch(() => {});
                     fetchSureler('revelation');
-                    loadAudioIndex(); // JSON ses tablosunu yükle
                     window.addEventListener('scroll', handleScroll);
                     if (ilkSure) goToSurah({ id: ilkSure.s, name: '' }, ilkSure.a);
                 });
@@ -1646,7 +1635,7 @@
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
-                    filteredSureler: computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)) || (EN_ON && harfsiz(enAd(s.id)).includes(harfsiz(searchQuery.value))))), 
+                    filteredSureler: computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)) || harfsiz(SURE_TR[s.id] || '').includes(harfsiz(searchQuery.value)) || (EN_ON && harfsiz(enAd(s.id)).includes(harfsiz(searchQuery.value))))), 
                     setSort: (m) => { sortMode.value = m; fetchSureler(m); }, 
                     goToSurah: (s) => goToSurah(s), goHome,
                     scrollToSelected: () => {
@@ -1686,7 +1675,7 @@
                         else window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}`);
                     },
                     openSuggestion: (ayet) => {
-                        window.location.href = `mailto:${EPOSTA}?subject=Öneri: ${surahInfo.value.name} ${ayet.verse_number}`;
+                        window.location.href = `mailto:${EPOSTA}?subject=Öneri: ${SURE_TR[activeSurah.value.id] || surahInfo.value.name} ${ayet.verse_number}`;
                     }
                 };
             }
