@@ -54,9 +54,12 @@
         @keyframes gun-don { to { --ang: 360deg; } }
         @media (prefers-reduced-motion: reduce) { .gun-kart::before, .sure-card:hover::before { animation: none; } }
         .kelime-balon.alt { transform: translate(-50%, 0); }
-        .bayrak-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; border-radius: 6px; opacity: .45; transition: opacity .2s, background .2s; }
-        .bayrak-btn img { width: 22px; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
-        .bayrak-btn.on { opacity: 1; background: color-mix(in srgb, var(--accent-gold) 18%, transparent); }
+        .bayrak-ana { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 9px; border-radius: 8px; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .bayrak-ana img, .dil-menu img { width: 22px; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+        .dil-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 150px; padding: 6px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+        .dil-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: left; }
+        .dil-menu button.on { background: color-mix(in srgb, var(--accent-gold) 18%, transparent); }
+        html.kilit, html.kilit body { overflow: hidden; overscroll-behavior: none; }
         .ayar-satiri { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; border-top: 1px solid var(--border-color); margin-bottom: 8px; padding-top: 4px; }
         .anahtar { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; font-size: 12px; font-weight: 600; white-space: nowrap; }
         .anahtar i { flex-shrink: 0; position: relative; width: 30px; height: 17px; border-radius: 99px; background: var(--border-color); transition: background .2s; }
@@ -123,8 +126,8 @@
         @media (max-width: 420px) { header .brand.text-3xl { font-size: 2.1rem; } }
         @media (max-width: 340px) { header .brand.text-3xl { font-size: 1.7rem; } }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 420px; max-height: 94vh; overflow: auto; }
+    .modal-bg { position: fixed; inset: 0; overscroll-behavior: contain; touch-action: none; background: rgba(0,0,0,.65); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 420px; max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
     .modal-box img { display: block; margin: 0 auto; max-width: 100%; max-height: 62vh; border-radius: 10px; }
     .sayfa-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--accent-gold); color: var(--accent-gold); flex-shrink: 0; transition: .2s; }
     .sayfa-btn:hover { background: var(--accent-gold); color: var(--bg-main); }
@@ -284,9 +287,12 @@
                     <button class="lg:hidden p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]" @click="menuOpen = !menuOpen" :aria-expanded="menuOpen" :aria-label="t('Menü')">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
-                    <div class="flex gap-1 p-1 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]" role="group" aria-label="Language">
-                        <button @click="EN_ON && dilDegistir()" :aria-pressed="!EN_ON" aria-label="Türkçe" title="Türkçe" lang="tr" :class="['bayrak-btn', { on: !EN_ON }]"><img src="bayrak-tr.svg" alt="" width="24" height="18"></button>
-                        <button @click="!EN_ON && dilDegistir()" :aria-pressed="EN_ON" aria-label="English" title="English" lang="en" :class="['bayrak-btn', { on: EN_ON }]"><img src="bayrak-gb.svg" alt="" width="24" height="18"></button>
+                    <div class="relative" @click.stop>
+                        <button class="bayrak-ana" @click="dilMenu = !dilMenu" :aria-expanded="dilMenu" aria-haspopup="true" aria-label="Language" title="Language"><img :src="EN_ON ? 'bayrak-gb.svg' : 'bayrak-tr.svg'" alt="" width="24" height="18"><svg class="w-3 h-3 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 9l6 6 6-6"/></svg></button>
+                        <div v-if="dilMenu" class="dil-menu" role="menu">
+                            <button role="menuitem" lang="tr" :class="{ on: !EN_ON }" @click="dilSec('tr')"><img src="bayrak-tr.svg" alt="" width="24" height="18">Türkçe</button>
+                            <button role="menuitem" lang="en" :class="{ on: EN_ON }" @click="dilSec('en')"><img src="bayrak-gb.svg" alt="" width="24" height="18">English</button>
+                        </div>
                     </div>
                     <button @click="toggleTheme" :aria-label="t('Açık veya koyu tema')" class="p-2 bg-[var(--card-bg)] rounded-lg border border-[var(--border-color)]">
                         <svg v-if="isDark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l.707.707M6.343 6.343l.707-.707"></path></svg>
@@ -350,9 +356,10 @@
                             <input id="ana-arama" v-model="searchQuery" @keyup.enter="aramaEnter" type="text" enterkeyhint="search" :placeholder="t(EN_ON ? 'Sure ara...' : 'Sure, ayet (2:255) veya kelime ara...')" class="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-sm outline-none flex-1 min-w-0 md:flex-none md:w-56 focus:border-[var(--accent-gold)]">
                         </div>
                     </div>
-                    <div v-if="!EN_ON && (ayetRef || searchQuery.trim().length >= 3)" class="flex flex-wrap gap-2 mb-6 -mt-3">
-                        <button v-if="ayetRef" class="chip on" @click="ayeteSure(ayetRef.s, ayetRef.a)">{{ sureAdi(ayetRef.s) }} {{ ayetRef.s }}:{{ ayetRef.a }} {{ t('ayetine git') }} ›</button>
-                        <button v-if="!ayetRef && searchQuery.trim().length >= 3" class="chip" @click="anaAra">“{{ searchQuery.trim() }}” {{ t('meallerde ara') }} ›</button>
+                    <div v-if="arapVar ? arapN(searchQuery).length >= 2 : (!EN_ON && (ayetRef || searchQuery.trim().length >= 3))" class="flex flex-wrap gap-2 mb-6 -mt-3">
+                        <button v-if="arapVar" class="chip on" @click="arapAra">“{{ searchQuery.trim() }}” {{ t('Arapça metinde ara') }} ›</button>
+                        <button v-if="!arapVar && ayetRef" class="chip on" @click="ayeteSure(ayetRef.s, ayetRef.a)">{{ sureAdi(ayetRef.s) }} {{ ayetRef.s }}:{{ ayetRef.a }} {{ t('ayetine git') }} ›</button>
+                        <button v-if="!arapVar && !ayetRef && searchQuery.trim().length >= 3" class="chip" @click="anaAra">“{{ searchQuery.trim() }}” {{ t('meallerde ara') }} ›</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         <div v-for="sure in filteredSureler" :key="sure.id" @click="goToSurah(sure)" class="sure-card">
@@ -444,13 +451,6 @@
                 <ol class="space-y-3">
                     <li v-for="(a, i) in ASAMALAR" :key="a[0]" class="sira-satir"><span class="sira-no">{{ i + 1 }}</span><span><b class="block">{{ t(a[0]) }}</b><span class="block text-sm text-stone-500">{{ t(a[1]) }}</span></span></li>
                 </ol>
-
-                <h2 class="text-xl font-extrabold mt-10 mb-4 text-center">{{ t('Desteğiniz neye katkı sağlıyor?') }}</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <a v-for="m in MENU.filter(m => ['mealler', 'instagram'].includes(m.id))" :key="m.id" :href="'#' + m.id" @click.prevent="goPage(m.id)" class="ortak-kart"><b>{{ m.ad }}</b></a>
-                    <a href="#home" @click.prevent="goHome" class="ortak-kart"><b>{{ t('Sureler ve sesli dinleme') }}</b></a>
-                    <button class="ortak-kart" @click="siteyiPaylas"><b>{{ t('Siteyi paylaşın') }}</b></button>
-                </div>
                     </div>
                 </div>
             </main>
@@ -833,16 +833,19 @@
                 <div class="flex justify-between items-center gap-3 mb-3">
                     <div>
                         <p class="font-bold">“{{ arama.q }}”</p>
-                        <p class="text-xs text-stone-500">{{ arama.yazar }}<span v-if="arama.liste"> · {{ arama.liste.length }} {{ t('ayette geçiyor') }}</span></p>
+                        <p class="text-xs text-stone-500">{{ arama.arapca ? t('Arapça metin') : arama.yazar }}<span v-if="arama.liste"> · {{ arama.liste.length }} {{ t('ayette geçiyor') }}</span></p>
                     </div>
                     <button class="chip" @click="arama = null" :aria-label="t('Kapat')">✕</button>
                 </div>
                 <p v-if="!arama.liste" class="text-sm text-center py-10">{{ arama.hata || 'Aranıyor…' }}</p>
-                <p v-else-if="!arama.liste.length" class="text-sm text-center py-10">{{ t('Sonuç bulunamadı. Kelimenin kökünü yazmayı deneyin (ör. “sabır” yerine “sabr”).') }}</p>
+                <p v-else-if="!arama.liste.length" class="text-sm text-center py-10">{{ arama.arapca ? t('Sonuç bulunamadı.') : t('Sonuç bulunamadı. Kelimenin kökünü yazmayı deneyin (ör. “sabır” yerine “sabr”).') }}</p>
                 <template v-else>
+                    <div v-if="arama.gruplar && arama.gruplar.length > 1" class="flex flex-wrap gap-2 mb-3">
+                        <button v-for="g in arama.gruplar" :key="g.s" class="chip" @click="sonucaGit(g.s, g.a)">{{ sureAdi(g.s) }} · {{ g.n }}</button>
+                    </div>
                     <button v-for="v in arama.liste.slice(0, arama.sinir)" :key="v.s + ':' + v.a" class="block w-full text-left border-t border-[var(--border-color)] py-3" @click="sonucaGit(v.s, v.a)">
                         <span class="block text-xs font-bold text-[var(--accent-gold)] mb-1">{{ sureAdi(v.s) }} {{ v.s }}:{{ v.a }}</span>
-                        <span class="block text-sm leading-relaxed"><template v-for="(p, i) in v.p" :key="i"><mark v-if="i % 2">{{ p }}</mark><template v-else>{{ p }}</template></template></span>
+                        <span class="block leading-relaxed" :class="arama.arapca ? 'text-xl' : 'text-sm'" :dir="arama.arapca ? 'rtl' : null" :style="arama.arapca ? 'font-family:Amiri,serif;line-height:2;text-align:right' : null"><template v-for="(p, i) in v.p" :key="i"><mark v-if="i % 2">{{ p }}</mark><template v-else>{{ p }}</template></template></span>
                     </button>
                     <button v-if="arama.sinir < arama.liste.length" class="chip on" @click="arama.sinir += 30">{{ t('Daha fazla göster') }}</button>
                 </template>
@@ -1292,7 +1295,7 @@
                 // Sure okurken açılan sonuç, yine sure sayfasında gösterilir
                 const sonucaGit = (s, a) => {
                     if (currentPage.value === 'mealler') return ayeteGit(s, a);
-                    kok.value = null; balonKapat(); stopAudio();
+                    kok.value = null; arama.value = null; balonKapat(); stopAudio();
                     goToSurah(sureler.value.find(x => x.id === s) || { id: s, name: sureAdi(s) }, a);
                 };
                 // Telefonun geri/ileri tuşu: adrese göre doğru sayfayı aç
@@ -1364,7 +1367,53 @@
                 const surahInfo = ref(null);
                 const activeSurah = ref(null);
                 const searchQuery = ref('');
-                const filteredSureler = computed(() => sureler.value.filter(s => harfsiz(s.name).includes(harfsiz(searchQuery.value)) || harfsiz(SURE_TR[s.id] || '').includes(harfsiz(searchQuery.value)) || (EN_ON && harfsiz(enAd(s.id)).includes(harfsiz(searchQuery.value)))));
+                // Arapça arama: harekeler ve harf biçimleri yok sayılır
+                const arapHarita = (x) => {
+                    let t = '', m = [], bosluk = false;
+                    for (let i = 0; i < x.length; i++) {
+                        let c = x[i];
+                        if (/[\p{M}\u0640\u06D6-\u06ED]/u.test(c)) continue;
+                        if (/\s/.test(c)) { bosluk = true; continue; }
+                        c = ({ 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ی': 'ي', 'ئ': 'ي', 'ة': 'ه', 'ک': 'ك', 'ؤ': 'و' })[c] || c;
+                        if (bosluk && t) { t += ' '; m.push(i); }
+                        bosluk = false; t += c; m.push(i);
+                    }
+                    return { t, m };
+                };
+                const arapN = (x) => arapHarita(x).t;
+                const arapVar = computed(() => /[\u0600-\u06FF]/.test(searchQuery.value));
+                const arapVeri = ref(null);
+                let arapYukleniyor = null;
+                const arapHazir = () => arapYukleniyor ||= mealJson('arap').then(d => { arapVeri.value = { n: d.n.map(arapN), v: d.v.map(([s, a, ar]) => ({ s, a, ar, h: arapHarita(ar) })) }; }).catch(() => { arapYukleniyor = null; });
+                watch(searchQuery, (q) => { if (/[\u0600-\u06FF]/.test(q)) arapHazir(); });
+                const arapAra = async () => {
+                    const q = arapN(searchQuery.value);
+                    if (q.length < 2) return showToastMsg(t('En az 2 harf yazın'));
+                    document.activeElement?.blur();
+                    arama.value = { q: searchQuery.value.trim(), arapca: true, liste: null, sinir: 30 };
+                    const benim = arama.value;
+                    await arapHazir();
+                    if (arama.value !== benim) return;
+                    if (!arapVeri.value) { benim.hata = 'Arama şu an yapılamadı.'; return; }
+                    const liste = [], gr = new Map();
+                    for (const v of arapVeri.value.v) {
+                        const i = v.h.t.indexOf(q);
+                        if (i === -1) continue;
+                        const b = v.h.m[i], e = v.h.m[i + q.length - 1] + 1;
+                        let son = e; while (son < v.ar.length && /[\p{M}\u0640\u06D6-\u06ED]/u.test(v.ar[son])) son++;
+                        liste.push({ s: v.s, a: v.a, p: [v.ar.slice(0, b), v.ar.slice(b, son), v.ar.slice(son)] });
+                        const g = gr.get(v.s); if (g) g.n++; else gr.set(v.s, { s: v.s, a: v.a, n: 1 });
+                    }
+                    benim.gruplar = [...gr.values()];
+                    benim.liste = liste;
+                };
+                const SURE_TAKMA = { 1: ['Elham', 'Hamd', 'Ümmül Kitab', 'Fatihatül Kitab', 'Sebul Mesani'], 2: ['Sığır'], 3: ['İmran'], 9: ['Tövbe', 'Berae'], 17: ['Beni İsrail'], 18: ['Mağara'], 76: ['Dehr'], 94: ['Elem neşrah'], 112: ['Tevhid', 'İhlas'], 113: ['Muavvizeteyn'], 114: ['Muavvizeteyn'] };
+                const filteredSureler = computed(() => {
+                    const q = searchQuery.value;
+                    if (arapVar.value) { const a = arapN(q); return arapVeri.value && a ? sureler.value.filter(s => arapVeri.value.n[s.id - 1]?.includes(a)) : sureler.value; }
+                    const h = harfsiz(q);
+                    return sureler.value.filter(s => harfsiz(s.name).includes(h) || harfsiz(SURE_TR[s.id] || '').includes(h) || (EN_ON && harfsiz(enAd(s.id)).includes(h)) || (h.length >= 3 && (SURE_TAKMA[s.id] || []).some(n => harfsiz(n).includes(h))));
+                });
                 // "2:255", "2 255" veya "bakara 255" yazılırsa o ayete götürür
                 const ayetRef = computed(() => {
                     const q = searchQuery.value.trim();
@@ -1380,6 +1429,7 @@
                 const ayeteSure = (s, a) => goToSurah(sureler.value.find(x => x.id === s) || { id: s, name: SURE_TR[s] }, a);
                 const anaAra = () => { aramaMetni.value = searchQuery.value.trim(); mealAra(true); };
                 const aramaEnter = () => {
+                    if (arapVar.value) return arapAra();
                     if (EN_ON) return;
                     if (ayetRef.value) return ayeteSure(ayetRef.value.s, ayetRef.value.a);
                     if (filteredSureler.value.length === 1) return goToSurah(filteredSureler.value[0]);
@@ -1686,10 +1736,15 @@
                     if (ilkSure) goToSurah({ id: ilkSure.s, name: '' }, ilkSure.a);
                 });
 
+                const dilMenu = ref(false);
+                const dilSec = (d) => { dilMenu.value = false; if (d !== DIL) dilDegistir(); };
+                document.addEventListener('click', () => { dilMenu.value = false; });
+                // Pencere açıkken arka sayfa kaymasın
+                watch(() => !!(arama.value || imageAyet.value), (acik) => document.documentElement.classList.toggle('kilit', acik));
                 return { 
                     temiz, mealSureler, mealAyetler, mealSure, mealYazar, mealSinir, mealHata, mealYukleniyor, mealYazarlar, mealCeviriler, mealYukle, kelimeler, balon, balonAc, balonKapat, balonTut, balonGizle, hedefAyet, sureAdi, ayeteGit, sonucaGit, ayetPaylas, mealGorsel, kok, kokAc, kelimeAcik, kelimeVeri, kelimeDegistir, mealNo, mealAyeteGit, mealSureAtla, aramaMetni, arama, mealAra, MENU, ortaklar, tl, destek, siteyiPaylas, ASAMALAR, secilenTutar, ozelTutar, destekTutari, yuzde, destekOl, menuOpen, goPage, EPOSTA, isDark, toggleTheme, isHeaderHidden, isLoading, currentPage, sortMode, gununAyeti, sureler, ayetler, surahInfo, activeSurah, searchQuery, selectedVerseIndex, showToast, toastMessage,
                     mealAcik, mealDegistir, t, EN_ON, DIL, dilDegistir, sn, sureBaslik, sureAnlami, ayetNo, etiket, kayitMetni, okuyucu, okIc, okuyucuAc, okuyucuKapat, okuyucudanGit, okuyucuSureler, sayfaGit, arRakam, sureAdi, okDokun, okBirak, audioOpen, dokunY, kaydir, playingVerseId, playingSurahId, toggleSurahMealAudio, toggleVerseAudio, continuous, toggleContinuous,
-                    karsila, karsilaKapat, karsilaSure, aramaOdak, anaAra, ayetRef, aramaEnter, ayeteSure,
+                    karsila, karsilaKapat, karsilaSure, aramaOdak, anaAra, arapVar, arapN, arapAra, dilMenu, dilSec, ayetRef, aramaEnter, ayeteSure,
                     sonOkunan, kayitlar, isSaved, toggleSaved, removeSaved, openAt,
                     imageAyet, imageUrl, imageError, imageFormat, imageArabic, openImage, closeImage, setImage, downloadImage, shareImage,
                     filteredSureler,
